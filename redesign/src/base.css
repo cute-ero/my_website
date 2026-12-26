@@ -13,7 +13,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--white);
+  background: var(--page);
   font-family: 'Overpass Mono Variable', monospace;
   font-size: var(--size-text);
   line-height: 1.4;
@@ -59,12 +59,26 @@ button {
   cursor: pointer;
 }
 
-/* A component: the same white as the page, with only its outline to see. */
+/* A component: no outline, only a shade a little darker than the page. */
 .box {
-  background: var(--white);
-  border: var(--line) solid var(--ink);
+  background: var(--shade);
   border-radius: var(--corner-lg);
   corner-shape: squircle;
+}
+
+/* A heading, then a line from the foot of its letters to the edge of the box. Whole pixels keep
+   every line equally thick, wherever it lands. */
+.heading {
+  display: flex;
+  gap: 0.875rem;
+  align-items: baseline;
+}
+
+.heading::after {
+  flex: 1;
+  height: round(var(--line), 1px);
+  background: var(--faint);
+  content: '';
 }
 
 :focus-visible {
@@ -73,7 +87,7 @@ button {
 }
 
 ::selection {
-  color: var(--ink);
+  color: var(--on-gold);
   background: var(--gold);
 }
 

@@ -1,13 +1,25 @@
-/* The page is white and the things on it are ink. Red is only for what is selected, pointed at
-   or moving. Gold is the ground a project stands on, and an accent on something dark. */
+/* The page is light and the things on it are ink, with colors of its own for dark mode below.
+   Red is only for what is selected, pointed at or moving. Gold is the ground a project stands on,
+   and an accent on something dark. */
 :root {
-  --white: #ffffff;
+  --page: #ffffff;
   --ink: #1e1e2a;
   --red: #ea1824;
   --gold: #e4c06c;
 
-  --quiet: color-mix(in srgb, var(--ink) 68%, var(--white));
-  --faint: color-mix(in srgb, var(--ink) 16%, var(--white));
+  /* Words on red and on gold, which are the same in both modes. */
+  --on-red: #ffffff;
+  --on-gold: #1e1e2a;
+
+  --quiet: color-mix(in srgb, var(--ink) 68%, var(--page));
+  --faint: color-mix(in srgb, var(--ink) 18%, var(--page));
+
+  /* A box is only a shade away from the page, and warm: gold and ink stirred into the page. */
+  --shade: color-mix(in srgb, color-mix(in srgb, var(--gold) 65%, var(--ink)) 5%, var(--page));
+  /* A row under the pointer: barely lighter than its box. */
+  --shade-hover: #ffffff;
+  /* Red words and icons lean a little to ink, so they stay easy to read. */
+  --red-text: color-mix(in srgb, var(--red) 92%, var(--ink));
 
   /* The step all places and sizes are counted in: 40 of them across a 1440 wide screen. */
   --cell: round(2.25rem, 1px);
@@ -24,5 +36,17 @@
   --corner-lg: 2.25rem;
 
   --hover: 160ms ease-out;
-  --move: 700ms cubic-bezier(0.7, 0, 0.15, 1);
+  --turn: 720ms;
+}
+
+/* Dark mode: the pure black, white and greys of Breader. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #000000;
+  --ink: #ffffff;
+  --quiet: #999999;
+  --faint: #2b2b2b;
+  --shade: #141414;
+  --shade-hover: #1c1c1c;
+  --red-text: color-mix(in srgb, var(--red) 85%, var(--ink));
 }

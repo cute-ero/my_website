@@ -105,12 +105,12 @@
   }
 
   button[aria-pressed='true'] {
-    color: var(--white);
+    color: var(--page);
     background: var(--ink);
   }
 
   button:hover {
-    color: var(--white);
+    color: var(--on-red);
     background: var(--red);
     border-color: var(--red);
   }
@@ -145,7 +145,7 @@
     width: 0.8125rem;
     height: 0.8125rem;
     background: var(--red);
-    border: 0.125rem solid var(--white);
+    border: 0.125rem solid var(--page);
     border-radius: 50%;
     translate: -50% -50%;
   }
@@ -160,7 +160,7 @@
     min-height: 2.25rem;
     padding: 0.375rem 0.75rem;
     color: var(--ink);
-    background: var(--white);
+    background: var(--page);
     border: var(--line) solid var(--ink);
     border-radius: 0.75rem;
     corner-shape: squircle;
@@ -183,12 +183,12 @@
   }
 
   .main {
-    color: var(--white);
+    color: var(--page);
     background: var(--ink);
   }
 
   .off {
-    background: var(--white);
+    background: var(--page);
     border-color: var(--quiet);
     color: var(--quiet);
     border-style: dashed;

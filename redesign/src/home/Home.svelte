@@ -10,9 +10,9 @@
 </script>
 
 <div class="home">
-  <Names title="Experience" items={EXPERIENCE} chosen={item} />
+  <Names title="Experience" items={EXPERIENCE} chosen={item} gap="2.125rem" />
   <Summary {item} />
-  <Names title="Projects" items={PROJECTS} chosen={item} />
+  <Names title="Projects" items={PROJECTS} chosen={item} gap="2.375rem" />
 </div>
 
 <style>

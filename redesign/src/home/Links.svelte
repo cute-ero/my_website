@@ -75,12 +75,14 @@
   button {
     display: block;
     padding: 0.625rem;
-    transition: color var(--hover);
+    border-radius: var(--corner-sm);
+    corner-shape: squircle;
+    transition: background-color var(--hover);
   }
 
   a:hover,
   button:hover {
-    color: var(--red);
+    background-color: var(--shade-hover);
   }
 
   svg {

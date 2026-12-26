@@ -1,5 +1,5 @@
 // Everything on the scratchpad, word for word from the live site
-// (frontend/src/content/scratchpad.ts), newest first.
+// (frontend/src/content/scratchpad.ts), newest first. What it calls writeups are blogs here.
 export interface Note {
   id: string;
   name: string;
@@ -21,8 +21,8 @@ export interface Section {
 
 export const SECTIONS: Section[] = [
   {
-    "id": "writeups",
-    "name": "Writeups",
+    "id": "blogs",
+    "name": "Blogs",
     "notes": [
       {
         "id": "breader-serves-10000-readers-on-a-0-hosting-bill",
@@ -638,6 +638,9 @@ export const SECTIONS: Section[] = [
     ]
   }
 ];
+
+// Blogs are kept newest first, so the first one is the latest.
+export const LATEST_BLOG = SECTIONS[0].notes[0];
 
 export interface NotePlace {
   section: Section;

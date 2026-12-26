@@ -24,7 +24,7 @@ export interface Job {
   number: string;
   meaning: string;
   link?: { name: string; href: string };
-  // The writeup about it, by its id.
+  // The blog about it, by its id.
   story?: string;
 }
 

@@ -6,7 +6,7 @@ export const PROFILE = {
   status: 'Generative AI Engineer Trainee at Precision Design & Engineering',
   location: 'Jaipur, India',
   email: 'magicalfizz@gmail.com',
-  github: 'https://github.com/anubhav-qt',
+  github: 'https://github.com/cute-ero',
   linkedin: 'https://linkedin.com/in/anubhav-qt',
   resume: '/SWE_Resume.pdf',
 };

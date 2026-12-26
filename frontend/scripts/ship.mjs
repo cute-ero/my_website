@@ -51,7 +51,7 @@ let sha;
 function check() {
   if (git('branch', '--show-current') !== 'dev') throw new Error('Ship from dev.');
   if (git('status', '--porcelain')) throw new Error('Commit or put away changes before shipping.');
-  if (!/github\.com[:/]anubhav-qt\/my_website(?:\.git)?$/.test(git('remote', 'get-url', 'origin'))) {
+  if (!/github\.com[:/]cute-ero\/my_website(?:\.git)?$/.test(git('remote', 'get-url', 'origin'))) {
     throw new Error('origin is not the expected personal-site repository.');
   }
   run('git', ['fetch', '--quiet', 'origin', 'dev']);

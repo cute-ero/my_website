@@ -73,7 +73,7 @@ export const RAW_PROJECTS: ProjectItem[] = [
       { label: 'Local Load Test', value: '583 requests/s', detail: '1,200 simulated readers, one API copy, local Docker test on November 7' },
       { label: 'Local p95 Latency', value: '15 to 17 ms', detail: 'Two after-optimization test runs, with no failures' },
     ],
-    repoUrl: 'https://github.com/anubhav-qt/breader',
+    repoUrl: 'https://github.com/cute-ero/breader',
     links: [{ label: 'breader.site', url: 'https://breader.site' }],
     homeCard: {
       summary: 'An immersive e-reader for books and manga. Free and open source.',
@@ -108,7 +108,7 @@ export const RAW_PROJECTS: ProjectItem[] = [
     writeups: [
       { title: 'Writeup: The start of something big?', href: '/scratchpad/the-start-of-something-big' },
     ],
-    repoUrl: 'https://github.com/anubhav-qt/jello',
+    repoUrl: 'https://github.com/cute-ero/jello',
     homeCard: {
       summary: 'A music studio I play from my computer keyboard, from the first idea to a mixed WAV.',
       bullets: [
@@ -160,9 +160,9 @@ export const RAW_PROJECTS: ProjectItem[] = [
     ],
     links: [
       { label: 'paribelle.in', url: 'https://paribelle.in' },
-      { label: 'POM repo', url: 'https://github.com/anubhav-qt/pom' },
-      { label: 'Storefront repo', url: 'https://github.com/anubhav-qt/paribelle-web' },
-      { label: 'Backend repo', url: 'https://github.com/anubhav-qt/paribelle-backend' },
+      { label: 'POM repo', url: 'https://github.com/cute-ero/pom' },
+      { label: 'Storefront repo', url: 'https://github.com/cute-ero/paribelle-web' },
+      { label: 'Backend repo', url: 'https://github.com/cute-ero/paribelle-backend' },
     ],
     homeCard: {
       summary: "Software for my family's fashion business: the storefront, POM and Seelie.",
@@ -248,7 +248,7 @@ export const RAW_PROJECTS: ProjectItem[] = [
       'The current project is Bloop, a Tauri desktop app and the name of its AI agent. The harness is a fork of pi, using models from my own subscriptions through CLIProxyAPI.',
       'The new code is TypeScript on Node 24, with Python for training models. The data, scoring, risk and order engine is still to come.',
     ],
-    repoUrl: 'https://github.com/anubhav-qt/bloop',
+    repoUrl: 'https://github.com/cute-ero/bloop',
     tech: ['TypeScript', 'Node.js', 'Tauri', 'Python', 'pi', 'CLIProxyAPI'],
   },
   {
@@ -263,7 +263,7 @@ export const RAW_PROJECTS: ProjectItem[] = [
       'It continuously analyzes whatever is playing and turns it into a live audiovisual scene, with multiple visual archetypes, time-varying transitions and a procedural warp system running at high frame rates.',
       'It runs on Windows and chooses a secondary monitor, portrait or landscape. Every frame samples the last one through a warp and adds new audio-driven light, so the picture keeps a history of what was playing.',
     ],
-    repoUrl: 'https://github.com/anubhav-qt/trippinator',
+    repoUrl: 'https://github.com/cute-ero/trippinator',
     metrics: [
       { label: 'Frame Rate', value: '~178 fps', detail: 'Every frame reads the last one back through a warp' },
       { label: 'Song Profiles', value: '3 archetypes', detail: 'pulse, drift, swarm, blended, never switched' },
@@ -282,7 +282,7 @@ export const RAW_PROJECTS: ProjectItem[] = [
       'A menu bar app for Apple silicon Macs on macOS 14 or later. Click a clip to copy it again, save the ones you reuse, and search or filter the rest.',
       'Apple Intelligence sorts each clip into categories you can rename, on your Mac. Nothing leaves it.',
     ],
-    repoUrl: 'https://github.com/anubhav-qt/notch-clipboard',
+    repoUrl: 'https://github.com/cute-ero/notch-clipboard',
     guide: { label: 'Guide', href: '/notch-clipboard' },
     tech: ['Swift', 'SwiftUI', 'AppKit', 'FoundationModels'],
   },

@@ -17,6 +17,8 @@ Personal site. Frontend lives in `frontend/` (React 19 + Vite + TypeScript + Tai
 > its video is `public/media/notch-clipboard-demo.mp4`. Tabs are linked by hash
 > (`src/lib/guideTabs.ts`). The app also has a one-line row in Other Projects with a Guide link.
 
+> A full Svelte redesign is being designed in `redesign/` (its own app). Read `redesign/docs/design.md` first.
+
 Design direction: Breader's look (github.com/anubhav-qt/breader) on the same dense,
 list-based dev-log layout. A pure black page with white ink and hairline-edged rounded
 cards (`tile`). Doto, the dot-matrix face, for interface text (`font-dot`), Dongle bold for

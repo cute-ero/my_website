@@ -84,7 +84,9 @@ test('after a click halfway, a dot does not wait to shrink again', () => {
   const [trip] = pairUp([dot], [letter('b', 0, 40)], PRESS, COLORS);
   // Alone it is the nearest one, so only chance can hold it back.
   assert.ok(trip.late < 0);
-  assert.ok(letterAt(trip, 150).y > 0);
+  // Any way will do: chance can swing it back a little first.
+  const { x, y } = letterAt(trip, 150);
+  assert.ok(Math.hypot(x, y) > 0);
 });
 
 test('a page without words changes into nothing, and does not fail', () => {

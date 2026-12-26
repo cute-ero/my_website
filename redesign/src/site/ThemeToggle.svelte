@@ -43,7 +43,7 @@
   }
 </script>
 
-<button class={{ dark: isDark }} aria-label={label} title={label} onclick={toggle}>
+<button class={['named', { dark: isDark }]} aria-label={label} onclick={toggle}>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d={shape(at)} />
     <path

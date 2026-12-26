@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  // What is in the window, and what lies over its edge.
-  let { children, over }: { children: Snippet; over?: Snippet } = $props();
+  let { children }: { children: Snippet } = $props();
 </script>
 
 <!-- Everything in the showcase is a window standing on five blocks of color. -->
@@ -14,7 +13,6 @@
   <i class="gold" style:inset="50% 0 0 42%"></i>
 
   <div class="window">{@render children()}</div>
-  {@render over?.()}
 </section>
 
 <style>

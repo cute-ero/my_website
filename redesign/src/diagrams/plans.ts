@@ -1,35 +1,43 @@
-// The system diagrams. A plan has nodes standing on a sheet (x and y from 0 to 100), wires
-// between them, and runs: what happens, one step at a time.
+// The system diagrams. A plan has nodes standing on a grid, straight wires between them, and runs:
+// what happens, one step at a time. Places go from 0 to 100, across and down.
 export interface Node {
   id: string;
   name: string;
   about?: string;
-  at: [number, number];
+  x: number;
+  // The rows it stands on. With two it is a tall box, which wires reach on both.
+  rows: number[];
   // The parts this is about are filled, the ones around them are outlines.
   isMain?: boolean;
   // Off until a step wakes it.
   isAsleep?: boolean;
+  // Drawn by something beside the sheet, so only its wires are here.
+  isElsewhere?: boolean;
+  // What it does, said while it is pointed at.
+  tells?: string;
 }
 
-export interface Wire {
-  between: [string, string];
-  // How far the wire bows to its left, seen from the first end.
-  bend?: number;
-  // Only used when something goes wrong or on request.
-  isRare?: boolean;
-}
+// From one node to another on its row or in its column. It runs behind what stands between them.
+export type Wire = [string, string];
 
 export interface Step {
   // Which way things travel, as 'from>to'.
   send: string[];
-  says: string;
-  off?: string[];
   awake?: string[];
 }
 
-export interface Run {
-  name: string;
+// All the steps of one thing that happens, and one short line about the whole of it. The line stays
+// as it is from the first step to the last, so there is time to read it.
+export interface Path {
+  says?: string;
   steps: Step[];
+}
+
+export interface Run extends Path {
+  name: string;
+  says: string;
+  // What is off from its start, until another run.
+  off?: string[];
 }
 
 export interface Plan {
@@ -38,74 +46,43 @@ export interface Plan {
   runs: Run[];
 }
 
-export const BREADER_PLAN: Plan = {
-  nodes: [
-    { id: 'reader', name: 'Reader', at: [9, 50] },
-    { id: 'oregon', name: 'Oregon', about: 'GCP', at: [45, 13] },
-    { id: 'home', name: 'ThinkPad', about: 'India', at: [45, 50], isMain: true },
-    { id: 'singapore', name: 'Singapore', about: 'Azure', at: [45, 87], isAsleep: true },
-    { id: 'mumbai', name: 'Mumbai', about: 'Database', at: [87, 28], isMain: true },
-    { id: 'watcher', name: 'Watcher', about: 'AWS', at: [87, 74] },
-  ],
-  wires: [
-    { between: ['reader', 'oregon'] },
-    { between: ['reader', 'home'] },
-    { between: ['reader', 'singapore'], isRare: true },
-    { between: ['home', 'mumbai'] },
-    { between: ['oregon', 'mumbai'] },
-    { between: ['watcher', 'home'], isRare: true },
-    { between: ['watcher', 'singapore'], isRare: true },
-  ],
-  runs: [
-    {
-      name: 'Read',
-      steps: [
-        { send: ['reader>oregon', 'reader>home'], says: 'The app times every server' },
-        { send: ['home>reader'], says: 'The fastest one sends the page' },
-      ],
-    },
-    {
-      name: 'Write',
-      steps: [
-        { send: ['reader>home'], says: 'A reader saves something' },
-        { send: ['home>mumbai'], says: 'Mumbai takes every write' },
-        { send: ['mumbai>home', 'mumbai>oregon'], says: 'The copies follow a second later' },
-      ],
-    },
-    {
-      name: 'ThinkPad off',
-      steps: [
-        { send: ['watcher>home'], off: ['home'], says: 'My ThinkPad goes quiet' },
-        { send: ['watcher>home'], off: ['home'], says: 'AWS keeps checking for 10 minutes' },
-        { send: ['watcher>singapore'], off: ['home'], awake: ['singapore'], says: 'Then it wakes a sleeping server' },
-        { send: ['reader>singapore', 'singapore>reader'], off: ['home'], awake: ['singapore'], says: 'Readers just carry on' },
-      ],
-    },
-  ],
-};
+type Point = [number, number];
+export type Line = [Point, Point];
 
-// The wire a thing travels on, and which way it goes.
-export function wireOf(plan: Plan, way: string): { wire: Wire; isBack: boolean } | undefined {
-  const [from, to] = way.split('>');
-  // A pair of nodes may have a second, bowed wire for the way back, so the exact one is first.
-  const straight = plan.wires.find(({ between }) => between[0] === from && between[1] === to);
-  if (straight) return { wire: straight, isBack: false };
-  const back = plan.wires.find(({ between }) => between[0] === to && between[1] === from);
-  return back && { wire: back, isBack: true };
+/** The straight line between two nodes: along the row they share, or down their column. */
+export function lineOf(plan: Plan, [first, last]: Wire): Line {
+  const [from, to] = [first, last].map((id) => plan.nodes.find((node) => node.id === id)!);
+  if (from.x === to.x) {
+    const isDown = from.rows[0] < to.rows[0];
+    const [top, foot] = isDown ? [from, to] : [to, from];
+    const down: Line = [
+      [top.x, Math.max(...top.rows)],
+      [foot.x, Math.min(...foot.rows)],
+    ];
+    return isDown ? down : [down[1], down[0]];
+  }
+
+  const row = from.rows.find((one) => to.rows.includes(one));
+  if (row === undefined) throw new Error(`${first} and ${last} share no row and no column`);
+  return [
+    [from.x, row],
+    [to.x, row],
+  ];
 }
 
-// Three points of a wire: its ends and the handle that bows it.
-export function bowOf(plan: Plan, { between, bend = 0 }: Wire): [number, number][] {
-  const [from, to] = between.map((id) => plan.nodes.find((node) => node.id === id)!.at);
-  const [across, down] = [to[0] - from[0], to[1] - from[1]];
-  const size = Math.hypot(across, down);
-  const handle: [number, number] = [(from[0] + to[0]) / 2 + (down / size) * bend * 2, (from[1] + to[1]) / 2 - (across / size) * bend * 2];
-  return [from, handle, to];
+const isBetween = (at: number, a: number, b: number) => at >= Math.min(a, b) && at <= Math.max(a, b);
+
+/** Whether a place is on a line, its ends included. */
+export function isOn([[x1, y1], [x2, y2]]: Line, [x, y]: Point): boolean {
+  return isBetween(x, x1, x2) && isBetween(y, y1, y2);
 }
 
-// Where something is on a bowed wire, with share going from 0 to 1.
-export function pointOn([from, handle, to]: [number, number][], share: number): [number, number] {
-  const rest = 1 - share;
-  const at = (axis: 0 | 1) => rest * rest * from[axis] + 2 * rest * share * handle[axis] + share * share * to[axis];
-  return [at(0), at(1)];
+/** Whether a line reaches a node, or runs behind it. */
+export function meets(line: Line, node: Node): boolean {
+  return node.rows.some((row) => isOn(line, [node.x, row]));
+}
+
+/** Where something is on a line, with share going from 0 to 1. */
+export function pointOn([[x1, y1], [x2, y2]]: Line, share: number): Point {
+  return [x1 + (x2 - x1) * share, y1 + (y2 - y1) * share];
 }

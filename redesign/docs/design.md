@@ -25,6 +25,12 @@ http://localhost:5180. The live site in `../frontend` stays as it is until this 
   heading are red or gold. It starts at the click, takes 0.8 seconds and is never the same twice.
   Only the row that was pressed waits until it is over. Any other one takes over at once, and the
   dots go on from where they are.
+- A label with one or two words shows when an icon is pointed at. Only icons have one: nav links, quick
+  links, jobs and projects say what they are already.
+- A system diagram is a grid with as few wires as it can have, each one straight, none crossing another
+  or passing behind a node it has nothing to do with. If a wire needs a bend, move the node.
+- Under a diagram is one short line about all of what is happening now, never one for each step. It
+  stays until that is over, and at least 3 seconds, so it can be read.
 - Real facts only, from the live site.
 
 ## Pages
@@ -33,7 +39,7 @@ http://localhost:5180. The live site in `../frontend` stays as it is until this 
 |---|---|
 | `#home` | One screen that never scrolls: experience left, projects right, About Me, Quick Links and contact icons in the middle. A 10-second glance. |
 | `#home/breader` | The same, with the middle about Breader. Works for every job and project. |
-| `#showcase` | One window for each thing to show, all the same size. Scrolling glides to the next and always rests on one. Breader is first, over five color blocks, with its live system diagram. `#showcase/pde` is the second, a placeholder for now. |
+| `#showcase` | One window for each thing to show, all the same size. Scrolling glides to the next and always rests on one. Breader is first, over five color blocks, with two tabs: `Desktop` is the app itself, `Mobile & Infra` is the app on a phone beside the map of what runs it. `#showcase/pde` is the second, a placeholder for now. |
 | `#scratchpad` | Not designed yet, so it is empty. |
 
 The nav always stays on top. The word of the open page is red. In its middle are two buttons: dark or
@@ -48,8 +54,13 @@ System diagrams belong on the showcase page, not on home.
 
 - `src/tokens.css`: colors, sizes, motion. `--cell` is the step for places; the root font size grows
   with the window (16px at 1440 by 812), so everything is in rem and home always fits.
-- `src/diagrams/`: `plans.ts` holds a diagram as data (nodes, wires, runs), `Diagram.svelte` draws
-  and plays it. A new diagram is only a new plan. Scratchpad articles will use the same part.
+- `src/diagrams/`: `plans.ts` says what a diagram is made of (nodes, wires, runs) and `Diagram.svelte`
+  draws and plays it. A new diagram is only a new plan, and `plans.test.ts` checks its wires are
+  straight. Scratchpad articles will use the same part. `breaderPlan.ts` is Breader's, with everything on its
+  own admin page's map. `asks.ts` turns what the app in the phone really asks for into dots on it, so
+  opening a manga there moves them. `ThinkPad off` really turns it off for the app too: it moves to GCP
+  and Azure and reads on.
+- `src/named.css`: the hover label. An icon gets one with the class `named` and its `aria-label`.
 - `src/home/`: the three boxes. What the middle says about a job or project is in
   `src/lib/glance.ts`: four to six points each, the first an introduction, the rest two lines long.
   One feat that needs the room may take four lines, like Breader's AI pipeline.
@@ -81,7 +92,27 @@ System diagrams belong on the showcase page, not on home.
   public domain, CC0), joined with 3 second blends and evened to -20 LUFS.
 - `src/turn.css` and `src/lib/turn.ts`: how home turns into the showcase, made with view transitions.
   A click ends it early, and it is skipped for people who ask for less motion.
-- `src/lib/`: the content (`content.ts`, `glance.ts`, `stack.ts`, `notes.ts`) and the addresses
+- `src/lib/`: the content (`content.ts`, `glance.ts`, `notes.ts`) and the addresses
   (`place.ts`).
+
+## Breader in the window
+
+It is Breader's own app, never a redrawing of it: its frontend, built as it is into `public/breader/`
+and shown in an iframe. `node demo/build.mjs <breader checkout>` builds it again after Breader changes.
+
+- `demo/server/` is a pretend server inside the page. It answers every ask the app makes from files
+  on this site, so there are no models, no database and nothing leaves the site. What it cannot do
+  (send a bug report, make an audiobook) says "That isn't in this demo."
+- `public/breader/alice.json`: Alice's cast, voice marks and Revisit notes, made with Breader's own tools.
+  The book has no background music.
+- `public/breader/speech/`: every line of the book already read, in the voices Breader's cast gives
+  them. A line asked for in a voice that was not recorded is read in the one that was (`clips.ts`).
+- `public/breader/manga/`: five chapters of "Give My Regards to Black Jack" by SHUHO SATO, with panels
+  from Breader's own model. The licence asks for that title and that name exactly as written, and an
+  email to info@densho810.com within a month of publishing.
+- `demo/make/` made these three. The build leaves them alone.
+- `demo/server/seed.ts` is how it is found the first time: the book in pages, the manga left to right and a
+  panel at a time. Raise its `VERSION` after a change, so earlier visitors get it too.
+- The app follows the site's light or dark, and stops reading when its window is scrolled away.
 
 `npm test`, `npm run check` and `npm run build` have to pass.

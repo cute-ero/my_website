@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex" />
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <!-- Added to a phone's Home Screen, Breader opens as an app, without the browser's bars. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Breader" />
+    <title>Breader</title>
+    <!-- What search engines and link previews show; written from what the empty library says. -->
+    <!-- Proves to Google Search Console that breader.site is ours. Keep it: Google checks it again. -->
+    <!-- Light or dark as last picked with the sun-or-moon button (App.tsx), before anything is drawn. -->
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('breader.theme.v1'));
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === 'dark' ? '#000000' : '#FFFFFF'; });
+        }
+      } catch (e) { /* storage blocked: the device's */ }
+    </script>
+    <!-- The words in #root are for crawlers that run no script. A browser that runs scripts hides
+         them, so a reader never sees an empty library before the app draws theirs. -->
+    <script>document.documentElement.classList.add('scripted');</script>
+    <style>.scripted .crawlers-only { display: none; }</style>
+    <!-- The typefaces, declared in src/styles/fonts.css: most from Google Fonts, and the card faces
+         from our own files, preloaded so the library is laid out once, in them. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/breader/assets/Doto-800-0mU0m9Tw.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/breader/assets/Doto-900-nc1qM9WE.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/breader/assets/Dongle-400-CT45fQE5.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/breader/assets/Dongle-700-CBKmIsDS.woff2" crossorigin />
+    <script src="/breader/pretend.js"></script>
+    <script type="module">await breaderDemo; await import("/breader/assets/main-v1bBA_KR.js");</script>
+    <link rel="stylesheet" crossorigin href="/breader/assets/main-BTmz4sIm.css">
+  </head>
+  <body>
+    <!-- The empty library's words (features/guide/Welcome.tsx), so crawlers that run no script read
+         what Breader is. Hidden where scripts run; the app draws over it as it starts. -->
+    <div id="root">
+      <div class="lib crawlers-only">
+        <main class="gallery is-empty">
+          <div class="wl">
+            <h1 class="wl-h">Start with a book</h1>
+            <ul class="wl-cards">
+              <li><div class="wl-card"><span>Read EPUB, PDF and more</span></div></li>
+              <li><div class="wl-card"><span>Twenty-five voices read it aloud</span></div></li>
+              <li><div class="wl-card"><span>Turn a book into MP3</span></div></li>
+              <li><div class="wl-card"><span>Share with people you trust</span></div></li>
+              <li><div class="wl-card"><span>Find libraries others share</span></div></li>
+            </ul>
+            <a class="wl-guide" href="/privacy">Privacy</a>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

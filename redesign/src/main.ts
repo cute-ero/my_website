@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import '@fontsource-variable/overpass-mono';
 import './tokens.css';
 import './base.css';
+import './named.css';
 import './turn.css';
 import App from './App.svelte';
 

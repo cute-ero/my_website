@@ -1,0 +1,1 @@
+import{r as o}from"./main-v1bBA_KR.js";const r="Breader";function i(t){const e=t==null?void 0:t.trim();return e?`${e} · ${r}`:r}function c(t){o.useEffect(()=>{const e=document.title;return document.title=i(t),()=>{document.title=e}},[t])}export{c as u};

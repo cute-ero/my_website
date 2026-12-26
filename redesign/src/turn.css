@@ -2,7 +2,7 @@
    screen (`here`), the boxes beside it slide away, and the blocks of color unfold from behind it. */
 
 /* 1. What is followed from one page to the other. */
-header:not(.box header) {
+header:has(nav) {
   view-transition-name: nav;
 }
 
@@ -22,14 +22,6 @@ header:not(.box header) {
 /* The word Breader grows too: on home it takes this name when Breader is open (Summary.svelte). */
 .stop.here h1 {
   view-transition-name: title;
-}
-
-.stop.here .note {
-  view-transition-name: note;
-}
-
-.stop.here .open {
-  view-transition-name: open;
 }
 
 .stop.here section > i:nth-of-type(1) {
@@ -75,13 +67,8 @@ header:not(.box header) {
   z-index: 4;
 }
 
-::view-transition-group(note),
-::view-transition-group(open) {
-  z-index: 5;
-}
-
 ::view-transition-group(nav) {
-  z-index: 6;
+  z-index: 5;
 }
 
 /* 3. How each part moves. A click still counts while they do. */
@@ -157,16 +144,6 @@ header:not(.box header) {
 
 ::view-transition-new(right) {
   animation: slide-right 500ms ease-in 220ms reverse both;
-}
-
-::view-transition-old(note),
-::view-transition-old(open) {
-  animation: fade 140ms ease-out both;
-}
-
-::view-transition-new(note),
-::view-transition-new(open) {
-  animation: fade 300ms ease-out 600ms reverse both;
 }
 
 ::view-transition-old(.block) {

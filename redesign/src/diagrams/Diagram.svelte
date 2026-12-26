@@ -1,89 +1,157 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { bowOf, pointOn, wireOf, type Plan, type Run, type Step } from './plans';
+  import { lineOf, meets, pointOn, type Node, type Path, type Plan, type Run, type Step, type Wire } from './plans';
+  import { LIVE, placeIn, TIME_TO_READ, TOLD, type Pace } from './travel';
 
-  let { plan }: { plan: Plan } = $props();
+  // `run` is the button that is pressed. One that turns something off stays pressed until it is
+  // pressed again, and any other lets go by itself when it is over.
+  let { plan, run = $bindable() }: { plan: Plan; run?: Run } = $props();
 
-  const TRAVEL = 850;
-  const REST = 750;
+  interface Trip {
+    key: string;
+    steps: Step[];
+    pace: Pace;
+    started: number;
+  }
 
-  let run = $state.raw<Run>();
   let step = $state.raw<Step>();
-  let share = $state(1);
+  let says = $state('');
+  let saysUntil = 0;
+  let pointed = $state.raw<Node>();
+  let dots = $state.raw<{ key: string; at: [number, number] }[]>([]);
+  let trips: Trip[] = [];
   let frame = 0;
 
-  const wires = $derived(plan.wires.map((wire) => ({ ...wire, bow: bowOf(plan, wire) })));
-  const travelling = $derived(share < 1 ? (step?.send ?? []).map((way) => ({ way, at: placeOf(way) })) : []);
+  const RUN = 'run';
+  const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
+  const lines = $derived(plan.wires.map((wire) => ({ wire, line: lineOf(plan, wire) })));
+  const nodes = $derived(plan.nodes.filter((node) => !node.isElsewhere));
 
-  function placeOf(way: string): [number, number] {
-    const { wire, isBack } = wireOf(plan, way)!;
-    return pointOn(bowOf(plan, wire), isBack ? 1 - share : share);
+  function placeOf(way: string, share: number): [number, number] {
+    return pointOn(lineOf(plan, way.split('>') as Wire), share);
   }
 
-  function isOff(id: string, isAsleep = false) {
-    if (step?.off?.includes(id)) return true;
-    return isAsleep && !step?.awake?.includes(id);
+  function isOff({ id, isAsleep }: Node) {
+    if (run?.off?.includes(id)) return true;
+    return !!isAsleep && !step?.awake?.includes(id);
   }
 
-  function play(next: Run) {
-    cancelAnimationFrame(frame);
+  // What is off, and so every wire to it.
+  const dark = $derived(new Set(plan.nodes.filter(isOff).map((node) => node.id)));
+
+  // Moves everything that is on its way.
+  function draw(now: number) {
+    const next: typeof dots = [];
+    for (const trip of trips) {
+      const place = placeIn(trip.steps, trip.pace, Math.max(0, now - trip.started));
+      if (trip.key === RUN) step = place.step;
+      if (place.isDone) {
+        trips = trips.filter((other) => other !== trip);
+        if (trip.key === RUN && !run?.off) run = undefined;
+      } else if (!isCalm.matches && place.share < 1) {
+        for (const way of place.step.send) next.push({ key: trip.key + way, at: placeOf(way, place.share) });
+      }
+    }
+    dots = next;
+    frame = trips.length > 0 ? requestAnimationFrame(draw) : 0;
+  }
+
+  function start(key: string, steps: Step[], pace: Pace) {
+    trips = [...trips.filter((trip) => trip.key !== key), { key, steps, pace, started: performance.now() }];
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function say(words: string) {
+    says = words;
+    saysUntil = performance.now() + TIME_TO_READ;
+  }
+
+  function hush() {
+    says = '';
+    saysUntil = 0;
+  }
+
+  function press(next: Run) {
+    const isRunning = trips.some((trip) => trip.key === RUN);
+    if (next === run && isRunning && !next.off) return;
+    step = undefined;
+    if (next === run) {
+      trips = trips.filter((trip) => trip.key !== RUN);
+      run = undefined;
+      hush();
+      return;
+    }
     run = next;
-    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const passed = Math.max(0, now - start);
-      const index = Math.min(next.steps.length - 1, Math.floor(passed / (TRAVEL + REST)));
-      const inStep = Math.min(1, (passed - index * (TRAVEL + REST)) / TRAVEL);
-      step = next.steps[index];
-      share = isCalm ? 1 : inStep * inStep * (3 - 2 * inStep);
-      const isDone = index === next.steps.length - 1 && inStep === 1;
-      if (!isDone) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
+    say(next.says);
+    start(RUN, next.steps, TOLD);
   }
 
-  onMount(() => {
-    play(plan.runs[0]);
-    return () => cancelAnimationFrame(frame);
-  });
+  // Something that really happens, beside the run. One of each kind is on its way at a time, and
+  // a run that is being told is not talked over. Its words wait for nobody: when the line there now
+  // is too new to have been read, only the dots move.
+  export function send(kind: string, path: Path) {
+    if (trips.some((trip) => trip.key === kind || trip.key === RUN)) return;
+    start(kind, path.steps, LIVE);
+    if (path.says && performance.now() >= saysUntil) say(path.says);
+  }
+
+  onMount(() => () => cancelAnimationFrame(frame));
 </script>
 
 <div class="diagram">
   <div class="sheet">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {#each wires as { between, isRare, bow: [from, handle, to] } (between.join())}
-        <path class={{ rare: isRare }} d="M{from}Q{handle} {to}" />
+      {#each lines as { wire, line } (wire.join())}
+        <line
+          class={{ off: wire.some((id) => dark.has(id)), pointed: pointed && meets(line, pointed) }}
+          x1={line[0][0]}
+          y1={line[0][1]}
+          x2={line[1][0]}
+          y2={line[1][1]}
+        />
       {/each}
     </svg>
-    {#each travelling as { way, at } (way)}
+    {#each dots as { key, at } (key)}
       <i style:left="{at[0]}%" style:top="{at[1]}%"></i>
     {/each}
-    {#each plan.nodes as { id, name, about, at, isMain, isAsleep } (id)}
+    {#each nodes as node (node.id)}
       <p
-        class={['node', { main: isMain, off: isOff(id, isAsleep) }]}
-        style:left="{at[0]}%"
-        style:top="{at[1]}%"
+        class={['node', { main: node.isMain, off: dark.has(node.id) }]}
+        style:left="{node.x}%"
+        style:top="{node.rows[0]}%"
+        style:height="calc({node.rows.at(-1)! - node.rows[0]}% + var(--tall))"
+        onpointerenter={() => (pointed = node)}
+        onpointerleave={() => (pointed = undefined)}
       >
-        <strong>{name}</strong>
-        {#if about}<span>{about}</span>{/if}
+        <strong>{node.name}</strong>
+        {#if node.about}<span>{node.about}</span>{/if}
       </p>
     {/each}
   </div>
 
-  <p class="says" aria-live="polite">{step?.says}</p>
-  <div class="runs">
-    {#each plan.runs as one (one.name)}
-      <button aria-pressed={one === run} onclick={() => play(one)}>{one.name}</button>
-    {/each}
-  </div>
+  <footer>
+    <div class="runs">
+      {#each plan.runs as one (one.name)}
+        <button aria-pressed={one === run} onclick={() => press(one)}>{one.name}</button>
+      {/each}
+    </div>
+    <p class="says" aria-live="polite">{pointed?.tells ?? says}</p>
+  </footer>
 </div>
 
 <style>
   .diagram {
     display: grid;
-    grid-template-rows: 1fr auto auto;
-    gap: 0.75rem;
-    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding-left: 1.5rem;
   }
 
   .runs {
@@ -116,6 +184,7 @@
   }
 
   .sheet {
+    --tall: 2.75rem;
     position: relative;
   }
 
@@ -130,13 +199,17 @@
     stroke-width: var(--line);
   }
 
-  path {
+  line {
     vector-effect: non-scaling-stroke;
   }
 
-  .rare {
+  line.off {
     stroke: var(--quiet);
     stroke-dasharray: 5 5;
+  }
+
+  line.pointed {
+    stroke: var(--red);
   }
 
   i {
@@ -156,9 +229,8 @@
     display: grid;
     place-content: center;
     justify-items: center;
-    min-width: 5.25rem;
-    min-height: 2.25rem;
-    padding: 0.375rem 0.75rem;
+    width: 8.75rem;
+    margin-top: calc(var(--tall) / -2);
     color: var(--ink);
     background: var(--page);
     border: var(--line) solid var(--ink);
@@ -167,7 +239,7 @@
     font-size: var(--size-small);
     line-height: 1.2;
     white-space: nowrap;
-    translate: -50% -50%;
+    translate: -50%;
     transition:
       color 300ms,
       background 300ms,
@@ -194,8 +266,11 @@
     border-style: dashed;
   }
 
+  .node:hover {
+    border-color: var(--red);
+  }
+
   .says {
-    min-height: 1.4em;
     font-weight: 500;
     font-size: var(--size-small);
   }

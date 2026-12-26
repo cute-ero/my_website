@@ -25,7 +25,7 @@
   }
 </script>
 
-<button class={{ paused: isPaused }} aria-label={label} title={label} onclick={toggle}>
+<button class={['named', { paused: isPaused }]} aria-label={label} onclick={toggle}>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" />
     <path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />

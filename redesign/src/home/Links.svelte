@@ -13,6 +13,7 @@
 
   const links = LINKS.filter((link) => link.name in PICTURES);
 
+  const COPIED = 'Copied to clipboard';
   let isCopied = $state(false);
   let timer: ReturnType<typeof setTimeout>;
 
@@ -35,14 +36,20 @@
 {/snippet}
 
 <div class="links">
-  <p role="status">{isCopied ? 'Copied to clipboard' : ''}</p>
+  <p class="unseen" role="status">{isCopied ? COPIED : ''}</p>
   <ul>
     {#each links as { name, href } (name)}
       <li>
         {#if name === 'Email'}
-          <button title={name} aria-label={name} onclick={copyEmail}>{@render picture(name)}</button>
+          <button
+            class={['named over', { told: isCopied }]}
+            aria-label={isCopied ? COPIED : name}
+            onclick={copyEmail}
+          >
+            {@render picture(name)}
+          </button>
         {:else}
-          <a {href} title={name} aria-label={name} target="_blank" rel="noreferrer">{@render picture(name)}</a>
+          <a class="named over" {href} aria-label={name} target="_blank" rel="noreferrer">{@render picture(name)}</a>
         {/if}
       </li>
     {/each}
@@ -51,7 +58,6 @@
 
 <style>
   .links {
-    position: relative;
     margin-inline: auto -0.625rem;
   }
 
@@ -60,15 +66,12 @@
     gap: 0.125rem;
   }
 
-  /* Stands above the icons, so nothing moves when it shows up and no button is covered. */
-  p {
+  .unseen {
     position: absolute;
-    right: 0.625rem;
-    bottom: 100%;
-    font-size: var(--size-small);
-    font-weight: 500;
-    line-height: 1.25;
-    white-space: nowrap;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   a,

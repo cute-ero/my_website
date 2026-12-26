@@ -13,6 +13,8 @@ export interface Node {
   isAsleep?: boolean;
   // Drawn by something beside the sheet, so only its wires are here.
   isElsewhere?: boolean;
+  // What runs behind it only passes by, and does not stop there.
+  isPassedBy?: boolean;
   // What it does, said while it is pointed at.
   tells?: string;
 }
@@ -24,6 +26,8 @@ export interface Step {
   // Which way things travel, as 'from>to'.
   send: string[];
   awake?: string[];
+  // What the thing beside the sheet shows from this step on.
+  shows?: string;
 }
 
 // All the steps of one thing that happens, and one short line about the whole of it. The line stays
@@ -40,13 +44,22 @@ export interface Run extends Path {
   off?: string[];
 }
 
+// A shade behind the nodes that make up one bigger thing, from its first row to its last.
+export interface Area {
+  name: string;
+  rows: [number, number];
+  // Where on its first row the name stands.
+  nameAt: number;
+}
+
 export interface Plan {
+  areas?: Area[];
   nodes: Node[];
   wires: Wire[];
   runs: Run[];
 }
 
-type Point = [number, number];
+export type Point = [number, number];
 export type Line = [Point, Point];
 
 /** The straight line between two nodes: along the row they share, or down their column. */
@@ -85,4 +98,44 @@ export function meets(line: Line, node: Node): boolean {
 /** Where something is on a line, with share going from 0 to 1. */
 export function pointOn([[x1, y1], [x2, y2]]: Line, share: number): Point {
   return [x1 + (x2 - x1) * share, y1 + (y2 - y1) * share];
+}
+
+// How big a node's box is, and a sheet, in rem.
+export const BOX = { width: 8.75, height: 2.75 };
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/** Every node something stops at on its way ('from>to'), the first and last ones included. */
+export function stopsOf(plan: Plan, way: string): string[] {
+  const [first, last] = way.split('>');
+  const line = lineOf(plan, [first, last]);
+  const [[x, y]] = line;
+  const awayFrom = (node: Node) => Math.min(...node.rows.map((row) => Math.abs(node.x - x) + Math.abs(row - y)));
+  const between = plan.nodes.filter((node) => ![first, last].includes(node.id) && !node.isPassedBy && meets(line, node));
+  between.sort((a, b) => awayFrom(a) - awayFrom(b));
+  return [first, ...between.map((node) => node.id), last];
+}
+
+/** The part of the line between two nodes that is seen: from the edge of one box to the edge of the other. */
+export function gapOf(plan: Plan, [first, last]: Wire, size: Size): Line {
+  const [[x1, y1], [x2, y2]] = lineOf(plan, [first, last]);
+  const edgeOf = (id: string) => {
+    const isElsewhere = plan.nodes.find((node) => node.id === id)?.isElsewhere;
+    if (isElsewhere) return [0, 0];
+    return [(BOX.width / 2 / size.width) * 100, (BOX.height / 2 / size.height) * 100];
+  };
+  const [right, down] = [Math.sign(x2 - x1), Math.sign(y2 - y1)];
+  const [from, to] = [edgeOf(first), edgeOf(last)];
+  return [
+    [x1 + right * from[0], y1 + down * from[1]],
+    [x2 - right * to[0], y2 - down * to[1]],
+  ];
+}
+
+/** How long a line is on a sheet, in rem. */
+export function lengthOf([[x1, y1], [x2, y2]]: Line, size: Size): number {
+  return Math.hypot(((x2 - x1) * size.width) / 100, ((y2 - y1) * size.height) / 100);
 }

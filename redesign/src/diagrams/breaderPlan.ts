@@ -20,8 +20,8 @@ export const BREADER_PLAN: Plan = {
     { id: 'watcher', name: 'AWS watcher', about: 'Every minute', x: SERVERS, rows: [FOUR], tells: 'Asks if the ThinkPad is up, or wakes Azure' },
     { id: 'azure', name: 'Azure', about: 'Singapore', x: SERVERS, rows: [FIVE], isAsleep: true, tells: 'Sleeps until the ThinkPad goes quiet' },
 
-    { id: 'gcpDb', name: 'GCP copy', about: 'Reads', x: BESIDE, rows: [ONE], tells: 'So reads in Oregon stay in Oregon' },
-    { id: 'homeDb', name: 'ThinkPad copy', about: 'Reads', x: BESIDE, rows: [TWO], tells: 'So reads at home stay at home' },
+    { id: 'gcpDb', name: 'GCP copy', about: 'Reads', x: BESIDE, rows: [ONE], isPassedBy: true, tells: 'So reads in Oregon stay in Oregon' },
+    { id: 'homeDb', name: 'ThinkPad copy', about: 'Reads', x: BESIDE, rows: [TWO], isPassedBy: true, tells: 'So reads at home stay at home' },
     { id: 'manga', name: 'Manga sites', about: 'New pages', x: BESIDE, rows: [THREE], tells: 'Where new pages come from' },
     { id: 'modal', name: 'Modal', about: 'Voices, panels', x: BESIDE, rows: [FIVE], isAsleep: true, tells: 'Does the heavy work when Azure is up' },
 
@@ -46,9 +46,10 @@ export const BREADER_PLAN: Plan = {
       says: 'Your library opens from the fastest server',
       steps: [
         { send: ['app>site'] },
+        { send: ['site>app'] },
         { send: ['app>home', 'app>gcp'] },
         { send: ['home>homeDb'] },
-        { send: ['home>app'] },
+        { send: ['homeDb>app'] },
       ],
     },
     {
@@ -65,10 +66,10 @@ export const BREADER_PLAN: Plan = {
       name: 'Turn a page',
       says: 'A new page is fetched once, for everyone',
       steps: [
-        { send: ['app>cdn'] },
-        { send: ['cdn>home'] },
+        { send: ['app>home'] },
         { send: ['home>manga'] },
-        { send: ['cdn>app'] },
+        { send: ['manga>home'] },
+        { send: ['home>app'] },
       ],
     },
     {
@@ -77,10 +78,11 @@ export const BREADER_PLAN: Plan = {
       off: ['home', 'homeDb'],
       steps: [
         { send: ['watcher>home'] },
-        { send: ['app>gcp', 'gcp>gcpDb'] },
+        { send: ['app>gcp'] },
+        { send: ['gcp>gcpDb'] },
         { send: ['watcher>azure'], awake: ['azure'] },
         { send: ['azure>modal'], awake: ['azure', 'modal'] },
-        { send: ['azure>app'], awake: ['azure', 'modal'] },
+        { send: ['modal>app'], awake: ['azure', 'modal'] },
       ],
     },
   ],

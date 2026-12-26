@@ -2,45 +2,64 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pathOf, type Ask } from './asks.ts';
 import { BREADER_PLAN } from './breaderPlan.ts';
-import { isOn, lineOf, meets, pointOn, type Line, type Plan, type Wire } from './plans.ts';
+import { CNC_PLAN } from './cncPlan.ts';
+import { isOn, lineOf, meets, pointOn, stopsOf, type Line, type Plan } from './plans.ts';
 
 // Everything that travels runs on a wire that is drawn, all the way.
 function isWired(plan: Plan, way: string): boolean {
-  const [from, to] = lineOf(plan, way.split('>') as Wire);
-  return plan.wires.some((wire) => {
-    const line = lineOf(plan, wire);
-    return isOn(line, from) && isOn(line, to);
+  const stops = stopsOf(plan, way);
+  return stops.slice(1).every((stop, i) => {
+    const [from, to] = lineOf(plan, [stops[i], stop]);
+    return plan.wires.some((wire) => isOn(lineOf(plan, wire), from) && isOn(lineOf(plan, wire), to));
   });
 }
 
-const steps = BREADER_PLAN.runs.flatMap((run) => run.steps);
+// The room under each plan for its line of words, in letters.
+const PLANS = [
+  { plan: BREADER_PLAN, room: 44 },
+  { plan: CNC_PLAN, room: 38 },
+];
 
 test('things only travel on wires, between nodes that exist', () => {
-  const known = new Set(BREADER_PLAN.nodes.map((node) => node.id));
-  for (const id of BREADER_PLAN.wires.flat()) assert.ok(known.has(id), id);
-  for (const id of BREADER_PLAN.runs.flatMap((run) => run.off ?? [])) assert.ok(known.has(id), id);
-  for (const step of steps) {
-    for (const way of step.send) assert.ok(isWired(BREADER_PLAN, way), way);
-    for (const id of step.awake ?? []) assert.ok(known.has(id), id);
+  for (const { plan } of PLANS) {
+    const known = new Set(plan.nodes.map((node) => node.id));
+    const steps = plan.runs.flatMap((run) => run.steps);
+    const named = [plan.wires.flat(), plan.runs.flatMap((run) => run.off ?? []), steps.flatMap((step) => step.awake ?? [])];
+    for (const id of named.flat()) assert.ok(known.has(id), id);
+    for (const way of steps.flatMap((step) => step.send)) assert.ok(isWired(plan, way), way);
   }
+});
+
+test('it stops at every box on its way, but not at a copy that writes only pass by', () => {
+  assert.deepEqual(stopsOf(BREADER_PLAN, 'app>home'), ['app', 'cdn', 'home']);
+  assert.deepEqual(stopsOf(BREADER_PLAN, 'homeDb>app'), ['homeDb', 'home', 'cdn', 'app']);
+  assert.deepEqual(stopsOf(BREADER_PLAN, 'home>supabase'), ['home', 'supabase']);
+  assert.deepEqual(stopsOf(CNC_PLAN, 'readers>compare'), ['readers', 'check', 'compare']);
 });
 
 test('every node has a wire', () => {
-  const lines = BREADER_PLAN.wires.map((wire) => lineOf(BREADER_PLAN, wire));
-  for (const node of BREADER_PLAN.nodes) assert.ok(lines.some((line) => meets(line, node)), node.id);
-});
-
-test('no two wires cross or share a stretch', () => {
-  const lines = BREADER_PLAN.wires.map((wire) => lineOf(BREADER_PLAN, wire));
-  const middles = (line: Line) => [0.25, 0.5, 0.75].map((share) => pointOn(line, share));
-  for (const [i, line] of lines.entries()) {
-    const others = lines.filter((_, j) => j !== i);
-    for (const middle of middles(line)) assert.ok(!others.some((other) => isOn(other, middle)), BREADER_PLAN.wires[i].join());
+  for (const { plan } of PLANS) {
+    const lines = plan.wires.map((wire) => lineOf(plan, wire));
+    for (const node of plan.nodes) assert.ok(lines.some((line) => meets(line, node)), node.id);
   }
 });
 
-test('what a run says fits on one line under the diagram', () => {
-  for (const { says } of BREADER_PLAN.runs) assert.ok(says.length <= 44, says);
+test('no two wires cross or share a stretch', () => {
+  const middles = (line: Line) => [0.25, 0.5, 0.75].map((share) => pointOn(line, share));
+  for (const { plan } of PLANS) {
+    const lines = plan.wires.map((wire) => lineOf(plan, wire));
+    for (const [i, line] of lines.entries()) {
+      const others = lines.filter((_, j) => j !== i);
+      for (const middle of middles(line)) assert.ok(!others.some((other) => isOn(other, middle)), plan.wires[i].join());
+    }
+  }
+});
+
+test('what is said fits on one line under the diagram', () => {
+  for (const { plan, room } of PLANS) {
+    const said = [...plan.runs.map((run) => run.says), ...plan.nodes.map((node) => node.tells ?? '')];
+    for (const words of said) assert.ok(words.length <= room, words);
+  }
 });
 
 const tall: Plan = {

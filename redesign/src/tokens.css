@@ -36,6 +36,10 @@
   --corner-lg: 2.25rem;
 
   --hover: 160ms ease-out;
+
+  /* The outline of a box on a diagram that something just reached. */
+
+  --lit: 0 0 0 0.1875rem var(--red);
   --turn: 720ms;
 }
 

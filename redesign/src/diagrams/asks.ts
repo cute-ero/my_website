@@ -53,7 +53,7 @@ const FROM_HOME: Paths = {
   },
   read: {
     says: 'The ThinkPad answers from its own copy',
-    steps: [{ send: ['app>home'] }, { send: ['home>homeDb'] }, { send: ['home>app'] }],
+    steps: [{ send: ['app>home'] }, { send: ['home>homeDb'] }, { send: ['homeDb>app'] }],
   },
 };
 
@@ -64,7 +64,7 @@ const FROM_GCP: Paths = {
   },
   read: {
     says: 'Oregon answers from its own copy',
-    steps: [{ send: ['app>gcp'] }, { send: ['gcp>gcpDb'] }, { send: ['gcp>app'] }],
+    steps: [{ send: ['app>gcp'] }, { send: ['gcp>gcpDb'] }, { send: ['gcpDb>app'] }],
   },
 };
 
@@ -75,11 +75,11 @@ const FROM_AZURE: Paths = {
   },
   voice: {
     says: 'Modal reads the next line aloud for Azure',
-    steps: [{ send: ['app>azure'] }, { send: ['azure>modal'] }, { send: ['azure>app'] }],
+    steps: [{ send: ['app>modal'] }, { send: ['modal>app'] }],
   },
   panels: {
     says: 'Modal finds the panels for Azure',
-    steps: [{ send: ['app>azure'] }, { send: ['azure>modal'] }, { send: ['azure>app'] }],
+    steps: [{ send: ['app>modal'] }, { send: ['modal>app'] }],
   },
   read: {
     says: 'Azure answers for the ThinkPad',

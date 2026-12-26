@@ -13,6 +13,7 @@
   let tab = $state(DESKTOP);
   let off = $state<ServerName[]>([]);
   let infra = $state<Infra>();
+  let isPhoneLit = $state(false);
 </script>
 
 <Window>
@@ -27,8 +28,8 @@
       <BreaderApp screenWidth={SCREEN_OF_LAPTOP} />
     {:else}
       <div class="mobile">
-        <div class="phone"><BreaderApp screenWidth={SCREEN_OF_PHONE} {off} onask={(ask) => infra?.show(ask)} /></div>
-        <Infra bind:this={infra} bind:off />
+        <div class={['phone', { lit: isPhoneLit }]}><BreaderApp screenWidth={SCREEN_OF_PHONE} {off} onask={(ask) => infra?.show(ask)} /></div>
+        <Infra bind:this={infra} bind:off bind:isPhoneLit />
       </div>
     {/if}
   </div>
@@ -79,6 +80,14 @@
     border-radius: 2rem;
     corner-shape: squircle;
     overflow: hidden;
+    transition:
+      border-color 160ms,
+      box-shadow 160ms;
+  }
+
+  .phone.lit {
+    border-color: var(--red);
+    box-shadow: var(--lit);
   }
 
   .phone > :global(.screen) {

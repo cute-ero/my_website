@@ -39,7 +39,7 @@ http://localhost:5180. The live site in `../frontend` stays as it is until this 
 |---|---|
 | `#home` | One screen that never scrolls: experience left, projects right, About Me, Quick Links and contact icons in the middle. A 10-second glance. |
 | `#home/breader` | The same, with the middle about Breader. Works for every job and project. |
-| `#showcase` | One window for each thing to show, all the same size. Scrolling glides to the next and always rests on one. Breader is first, over five color blocks, with two tabs: `Desktop` is the app itself, `Mobile & Infra` is the app on a phone beside the map of what runs it. `#showcase/pde` is the second, a placeholder for now. |
+| `#showcase` | One window for each thing to show, all the same size. Scrolling glides to the next and always rests on one. Breader is first, over five color blocks, with two tabs: `Desktop` is the app itself, `Mobile & Infra` is the app on a phone beside the map of what runs it. `#showcase/pde` is the second, the work at PDE, with three tabs: `Overview`, `Harness & CNC` and `LLM Gateway`. The overview has a few words, then only what has no tab of its own: Welga and the PDF scheduler, both to play with. |
 | `#scratchpad` | Not designed yet, so it is empty. |
 
 The nav always stays on top. The word of the open page is red. In its middle are two buttons: dark or
@@ -60,6 +60,13 @@ System diagrams belong on the showcase page, not on home.
   own admin page's map. `asks.ts` turns what the app in the phone really asks for into dots on it, so
   opening a manga there moves them. `ThinkPad off` really turns it off for the app too: it moves to GCP
   and Azure and reads on.
+- `cncPlan.ts` is the harness and CNC verification. A step's `shows` changes the example part beside it
+  (`src/showcase/pde/part.ts`, drawn for this page, no customer's).
+- On every diagram a dot goes to the next box, the box's whole outline turns red (`--lit`), and only then
+  the dot goes on. A box in between is a stop too (`stopsOf` in `plans.ts`), unless it is only passed by.
+- `src/showcase/pde/`: the PDE window. `scheduler.ts` has the PDF scheduler's real rules and job sizes. `seats.ts` has the LLM gateway's real rules (one seat more, or half),
+  ten times as fast, and `traffic.ts` plays made-up calls through them. Checked in psd's own code. No
+  customer names, job numbers or prices there, and Welga only by what it does: its patent is not filed yet.
 - `src/named.css`: the hover label. An icon gets one with the class `named` and its `aria-label`.
 - `src/home/`: the three boxes. What the middle says about a job or project is in
   `src/lib/glance.ts`: four to six points each, the first an introduction, the rest two lines long.
@@ -76,7 +83,7 @@ System diagrams belong on the showcase page, not on home.
   checked in the project's own repo, not only its README. The text under a project's name is its
   GitHub description. There is no tech stack on home.
   Quick Links (`QUICK_LINKS`) are three: Breader and the PDE work, each with a window in the showcase
-  (PDE's is a placeholder for now), and the newest blog (`LATEST_BLOG`, always the first blog in
+  and the newest blog (`LATEST_BLOG`, always the first blog in
   `notes.ts`). It opens on the live site until the scratchpad page exists here. What the live site
   calls writeups are blogs here.
 - The dots: `src/lib/letters.ts` reads every letter off the page, `src/lib/dots.ts` works out where each

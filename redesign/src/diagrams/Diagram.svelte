@@ -1,16 +1,24 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { lineOf, meets, pointOn, type Node, type Path, type Plan, type Run, type Step, type Wire } from './plans';
-  import { LIVE, placeIn, TIME_TO_READ, TOLD, type Pace } from './travel';
+  import { BOX, lineOf, meets, type Node, type Path, type Plan, type Point, type Run, type Step } from './plans';
+  import Runs from './Runs.svelte';
+  import { LIVE, placeIn, timesOf, TIME_TO_READ, TOLD, type Pace } from './travel';
 
   // `run` is the button that is pressed. One that turns something off stays pressed until it is
-  // pressed again, and any other lets go by itself when it is over.
-  let { plan, run = $bindable() }: { plan: Plan; run?: Run } = $props();
+  // pressed again, and any other lets go by itself when it is over. `onshow` hears what a step
+  // wants shown beside the sheet, and `isBesideLit` is whether something just reached what stands there.
+  interface Props {
+    plan: Plan;
+    run?: Run;
+    isBesideLit?: boolean;
+    onshow?: (what: string) => void;
+  }
+
+  let { plan, run = $bindable(), isBesideLit = $bindable(false), onshow }: Props = $props();
 
   interface Trip {
     key: string;
-    steps: Step[];
-    pace: Pace;
+    timed: ReturnType<typeof timesOf>;
     started: number;
   }
 
@@ -18,7 +26,9 @@
   let says = $state('');
   let saysUntil = 0;
   let pointed = $state.raw<Node>();
-  let dots = $state.raw<{ key: string; at: [number, number] }[]>([]);
+  let dots = $state.raw<{ key: string; at: Point }[]>([]);
+  let lit = $state.raw<string[]>([]);
+  let sheet: HTMLElement;
   let trips: Trip[] = [];
   let frame = 0;
 
@@ -26,10 +36,6 @@
   const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
   const lines = $derived(plan.wires.map((wire) => ({ wire, line: lineOf(plan, wire) })));
   const nodes = $derived(plan.nodes.filter((node) => !node.isElsewhere));
-
-  function placeOf(way: string, share: number): [number, number] {
-    return pointOn(lineOf(plan, way.split('>') as Wire), share);
-  }
 
   function isOff({ id, isAsleep }: Node) {
     if (run?.off?.includes(id)) return true;
@@ -42,22 +48,31 @@
   // Moves everything that is on its way.
   function draw(now: number) {
     const next: typeof dots = [];
+    const reached: string[] = [];
     for (const trip of trips) {
-      const place = placeIn(trip.steps, trip.pace, Math.max(0, now - trip.started));
-      if (trip.key === RUN) step = place.step;
+      const place = placeIn(trip.timed, Math.max(0, now - trip.started));
+      reached.push(...place.lit);
+      if (!isCalm.matches) next.push(...place.dots.map((at, i) => ({ key: trip.key + i, at })));
+      if (trip.key === RUN && place.step !== step) {
+        step = place.step;
+        if (step.shows) onshow?.(step.shows);
+      }
       if (place.isDone) {
         trips = trips.filter((other) => other !== trip);
         if (trip.key === RUN && !run?.off) run = undefined;
-      } else if (!isCalm.matches && place.share < 1) {
-        for (const way of place.step.send) next.push({ key: trip.key + way, at: placeOf(way, place.share) });
       }
     }
     dots = next;
+    lit = reached;
+    isBesideLit = plan.nodes.some((node) => node.isElsewhere && reached.includes(node.id));
     frame = trips.length > 0 ? requestAnimationFrame(draw) : 0;
   }
 
   function start(key: string, steps: Step[], pace: Pace) {
-    trips = [...trips.filter((trip) => trip.key !== key), { key, steps, pace, started: performance.now() }];
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const size = { width: sheet.clientWidth / rem, height: sheet.clientHeight / rem };
+    const timed = timesOf(plan, steps, pace, size);
+    trips = [...trips.filter((trip) => trip.key !== key), { key, timed, started: performance.now() }];
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
@@ -99,7 +114,11 @@
 </script>
 
 <div class="diagram">
-  <div class="sheet">
+  <div class="sheet" bind:this={sheet} style:--wide="{BOX.width}rem" style:--tall="{BOX.height}rem">
+    {#each plan.areas ?? [] as { name, rows, nameAt } (name)}
+      <div class="area" style:top="{rows[0]}%" style:height="{rows[1] - rows[0]}%"></div>
+      <p class="name" style:left="{nameAt}%" style:top="{rows[0]}%">{name}</p>
+    {/each}
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {#each lines as { wire, line } (wire.join())}
         <line
@@ -116,7 +135,7 @@
     {/each}
     {#each nodes as node (node.id)}
       <p
-        class={['node', { main: node.isMain, off: dark.has(node.id) }]}
+        class={['node', { main: node.isMain, off: dark.has(node.id), lit: lit.includes(node.id) }]}
         style:left="{node.x}%"
         style:top="{node.rows[0]}%"
         style:height="calc({node.rows.at(-1)! - node.rows[0]}% + var(--tall))"
@@ -129,14 +148,7 @@
     {/each}
   </div>
 
-  <footer>
-    <div class="runs">
-      {#each plan.runs as one (one.name)}
-        <button aria-pressed={one === run} onclick={() => press(one)}>{one.name}</button>
-      {/each}
-    </div>
-    <p class="says" aria-live="polite">{pointed?.tells ?? says}</p>
-  </footer>
+  <Runs runs={plan.runs} pressed={run && [run]} says={pointed?.tells ?? says} onpress={press} />
 </div>
 
 <style>
@@ -147,45 +159,25 @@
     min-height: 0;
   }
 
-  footer {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding-left: 1.5rem;
-  }
-
-  .runs {
-    display: flex;
-    gap: 0.375rem;
-  }
-
-  button {
-    padding: 0.25rem 0.625rem;
-    border: var(--line) solid var(--ink);
-    border-radius: 0.625rem;
-    corner-shape: squircle;
-    font-size: var(--size-small);
-    font-weight: 600;
-    transition:
-      color var(--hover),
-      background var(--hover),
-      border-color var(--hover);
-  }
-
-  button[aria-pressed='true'] {
-    color: var(--page);
-    background: var(--ink);
-  }
-
-  button:hover {
-    color: var(--on-red);
-    background: var(--red);
-    border-color: var(--red);
-  }
-
   .sheet {
-    --tall: 2.75rem;
     position: relative;
+  }
+
+  .area {
+    position: absolute;
+    inset-inline: 1.5rem -0.75rem;
+    margin-block: calc(var(--tall) * -0.8);
+    padding-block: calc(var(--tall) * 0.8);
+    box-sizing: content-box;
+    background: var(--shade);
+    border-radius: 1.25rem;
+    corner-shape: squircle;
+  }
+
+  .name {
+    position: absolute;
+    font-weight: 600;
+    translate: -50% -50%;
   }
 
   svg {
@@ -229,7 +221,7 @@
     display: grid;
     place-content: center;
     justify-items: center;
-    width: 8.75rem;
+    width: var(--wide);
     margin-top: calc(var(--tall) / -2);
     color: var(--ink);
     background: var(--page);
@@ -243,7 +235,8 @@
     transition:
       color 300ms,
       background 300ms,
-      border-color 300ms;
+      border-color 160ms,
+      box-shadow 160ms;
   }
 
   .node strong {
@@ -270,8 +263,10 @@
     border-color: var(--red);
   }
 
-  .says {
-    font-weight: 500;
-    font-size: var(--size-small);
+  /* Something just got here. */
+  .lit {
+    border-color: var(--red);
+    border-style: solid;
+    box-shadow: var(--lit);
   }
 </style>

@@ -1,52 +1,95 @@
-/* How home turns into the showcase, and back. The middle box grows into the window on
-   screen (`here`), the boxes beside it slide away, and the blocks of color unfold from behind it. */
+/* How a page turns into another. There are three turns, and `data-turn` on the page says which two
+   pages one is between, only while it lasts:
+   - home and the showcase: the middle box grows into the window on screen (`here`), the boxes beside
+     it slide away, and the blocks of color unfold from behind it;
+   - the showcase and the scratchpad: every box becomes a box of the other page (`piece`) and its
+     color becomes that one's color. A `block` has no box to become and folds behind the middle;
+   - home and the scratchpad: the boxes of one slide out to their own sides, and those of the other
+     slide in from theirs and lock together (`part`).
+   How a blog opens is in pageDots.css. */
 
 /* 1. What is followed from one page to the other. */
-header:has(nav) {
+[data-turn] header:has(nav) {
   view-transition-name: nav;
 }
 
-.home > :nth-child(1) {
+[data-turn~='home'] .home > :nth-child(1) {
   view-transition-name: left;
 }
 
-.home > :nth-child(2),
-.stop.here .window {
-  view-transition-name: middle;
-}
-
-.home > :nth-child(3) {
+[data-turn~='home'] .home > :nth-child(3) {
   view-transition-name: right;
 }
 
-/* The word Breader grows too: on home it takes this name when Breader is open (Summary.svelte). */
-.stop.here h1 {
+[data-turn~='home'][data-turn~='scratchpad'] .home > :nth-child(2) {
+  view-transition-name: about;
+}
+
+[data-turn~='home'][data-turn~='showcase'] .home > :nth-child(2),
+[data-turn~='showcase'] .stop.here .window,
+[data-turn~='scratchpad'][data-turn~='showcase'] .open > .box {
+  view-transition-name: middle;
+}
+
+[data-turn~='scratchpad'][data-turn~='home'] .open > .box {
+  view-transition-name: note;
+}
+
+/* The word Breader grows too: on home it is a title when Breader is open (Summary.svelte). */
+[data-turn~='home'][data-turn~='showcase'] :is(.home .title, .stop.here h1) {
   view-transition-name: title;
 }
 
-.stop.here section > i:nth-of-type(1) {
+[data-turn~='showcase'] .stop.here section > i:nth-of-type(1) {
   view-transition-name: block-1;
-  view-transition-class: block;
 }
 
-.stop.here section > i:nth-of-type(2) {
+[data-turn~='showcase'] .stop.here section > i:nth-of-type(2) {
   view-transition-name: block-2;
-  view-transition-class: block;
 }
 
-.stop.here section > i:nth-of-type(3) {
+[data-turn~='showcase'] .stop.here section > i:nth-of-type(3) {
   view-transition-name: block-3;
-  view-transition-class: block;
 }
 
-.stop.here section > i:nth-of-type(4) {
+[data-turn~='showcase'] .stop.here section > i:nth-of-type(4) {
   view-transition-name: block-4;
+}
+
+[data-turn~='showcase'] .stop.here section > i:nth-of-type(5) {
+  view-transition-name: block-5;
+}
+
+[data-turn~='scratchpad'] .blogs > .box {
+  view-transition-name: block-1;
+}
+
+[data-turn~='scratchpad'] .side > :nth-child(1) {
+  view-transition-name: block-2;
+}
+
+[data-turn~='scratchpad'] .side > :nth-child(2) {
+  view-transition-name: block-3;
+}
+
+[data-turn~='scratchpad'] .scratchpad > .box {
+  view-transition-name: block-4;
+}
+
+[data-turn~='home'][data-turn~='showcase'] .stop.here section > i {
   view-transition-class: block;
 }
 
-.stop.here section > i:nth-of-type(5) {
-  view-transition-name: block-5;
+[data-turn~='showcase'][data-turn~='scratchpad'] :is(.scratchpad .box, .window, section > i) {
+  view-transition-class: piece;
+}
+
+[data-turn~='scratchpad'] .stop.here section > i:nth-of-type(5) {
   view-transition-class: block;
+}
+
+[data-turn~='home'][data-turn~='scratchpad'] :is(.home, .scratchpad) .box {
+  view-transition-class: part;
 }
 
 /* 2. What is in front of what. */
@@ -54,6 +97,7 @@ header:has(nav) {
   z-index: 1;
 }
 
+::view-transition-group(.piece),
 ::view-transition-group(left),
 ::view-transition-group(right) {
   z-index: 2;
@@ -71,14 +115,19 @@ header:has(nav) {
   z-index: 5;
 }
 
-/* 3. How each part moves. A click still counts while they do. */
+/* 3. Home and the showcase. A click still counts while things move, in every turn. */
+
 ::view-transition {
   pointer-events: none;
 }
 
+[data-turn]:not([data-turn='home showcase']) {
+  --turn: var(--turn-long);
+}
+
 ::view-transition-group(*) {
   animation-duration: var(--turn);
-  animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
+  animation-timing-function: var(--glide);
 }
 
 ::view-transition-group(middle) {
@@ -87,13 +136,18 @@ header:has(nav) {
   corner-shape: squircle;
 }
 
-/* The shade stays under both pictures while the box grows, then lets the window's own edge show. */
+/* The shade is under both pictures while the box changes size. The window has a see-through edge, so
+   there the shade comes and goes softly, and only while the window itself is there to cover it. */
 ::view-transition-image-pair(middle) {
   background: var(--shade);
 }
 
-:root:has(.stop)::view-transition-image-pair(middle) {
-  animation: clear 120ms ease-out 690ms both;
+[data-turn='home showcase']::view-transition-image-pair(middle) {
+  animation: clear calc(var(--turn) * 0.36) ease-in-out calc(var(--turn) * 0.84) both;
+}
+
+[data-turn='showcase home']::view-transition-image-pair(middle) {
+  animation: clear calc(var(--turn) * 0.24) ease-in-out reverse both;
 }
 
 /* The words keep their size: only the box around them grows. */
@@ -104,11 +158,15 @@ header:has(nav) {
 }
 
 ::view-transition-old(middle) {
-  animation: fade 180ms ease-out both;
+  animation: fade calc(var(--turn) * 0.25) ease-out both;
+}
+
+[data-turn='showcase home']::view-transition-old(middle) {
+  animation-delay: calc(var(--turn) * 0.22);
 }
 
 ::view-transition-new(middle) {
-  animation: fade 360ms ease-out 330ms reverse both;
+  animation: fade calc(var(--turn) * 0.5) ease-out calc(var(--turn) * 0.46) reverse both;
 }
 
 ::view-transition-old(title) {
@@ -123,35 +181,35 @@ header:has(nav) {
 
 ::view-transition-old(title):only-child {
   display: block;
-  animation: fade 140ms ease-out both;
+  animation: fade calc(var(--turn) * 0.19) ease-out both;
 }
 
 ::view-transition-new(title):only-child {
-  animation: fade 240ms ease-out 480ms reverse both;
+  animation: fade calc(var(--turn) * 0.33) ease-out calc(var(--turn) * 0.67) reverse both;
 }
 
 ::view-transition-old(left) {
-  animation: slide-left 420ms ease-in both;
+  animation: slide-left calc(var(--turn) * 0.58) ease-in both;
 }
 
 ::view-transition-new(left) {
-  animation: slide-left 500ms ease-in 220ms reverse both;
+  animation: slide-left calc(var(--turn) * 0.69) ease-in calc(var(--turn) * 0.31) reverse both;
 }
 
 ::view-transition-old(right) {
-  animation: slide-right 420ms ease-in both;
+  animation: slide-right calc(var(--turn) * 0.58) ease-in both;
 }
 
 ::view-transition-new(right) {
-  animation: slide-right 500ms ease-in 220ms reverse both;
+  animation: slide-right calc(var(--turn) * 0.69) ease-in calc(var(--turn) * 0.31) reverse both;
 }
 
 ::view-transition-old(.block) {
-  animation: fold 520ms cubic-bezier(0.7, 0, 0.4, 1) both;
+  animation: fold calc(var(--turn) * 0.72) cubic-bezier(0.7, 0, 0.4, 1) both;
 }
 
 ::view-transition-new(.block) {
-  animation: unfold 760ms cubic-bezier(0.3, 0, 0.1, 1) 160ms both;
+  animation: unfold calc(var(--turn) * 1.06) cubic-bezier(0.3, 0, 0.1, 1) calc(var(--turn) * 0.22) both;
 }
 
 /* Each block folds to the middle of the five. */
@@ -215,5 +273,122 @@ header:has(nav) {
 @keyframes unfold {
   from {
     scale: 0.42;
+  }
+}
+
+/* 4. The showcase and the scratchpad. Only the box changes size. The words on it keep theirs, and those of one page give way to those of
+   the other. The color under them changes in turn.ts. */
+::view-transition-group(.piece) {
+  overflow: clip;
+  border-radius: var(--corner-lg);
+  corner-shape: squircle;
+}
+
+[data-turn~='scratchpad']::view-transition-image-pair(.piece) {
+  background: none;
+  animation: none;
+}
+
+[data-turn~='scratchpad']::view-transition-old(.piece),
+[data-turn~='scratchpad']::view-transition-new(.piece) {
+  width: auto;
+  height: auto;
+}
+
+[data-turn~='scratchpad']::view-transition-old(.piece) {
+  animation: fade calc(var(--turn) * 0.15) ease-out calc(var(--turn) * 0.05) both;
+}
+
+[data-turn~='scratchpad']::view-transition-new(.piece) {
+  animation: fade calc(var(--turn) * 0.4) ease-in calc(var(--turn) * 0.42) reverse both;
+}
+
+/* The window waits until its ground is there, and is there before its ground goes, or the blocks
+   would shine through it. */
+[data-turn='showcase scratchpad']::view-transition-old(middle) {
+  animation-delay: calc(var(--turn) * 0.2);
+}
+
+[data-turn='scratchpad showcase']::view-transition-new(middle) {
+  animation-duration: calc(var(--turn) * 0.27);
+}
+
+[data-turn~='scratchpad']::view-transition-old(.block) {
+  animation: fold var(--turn) var(--glide) both;
+}
+
+[data-turn~='scratchpad']::view-transition-new(.block) {
+  animation: unfold var(--turn) var(--glide) both;
+}
+
+/* 5. Home and the scratchpad. `--away` is where a box comes from and goes to. The first are gone
+   before the others are there, so the words of two pages never lie over each other. */
+::view-transition-old(.part) {
+  animation: go calc(var(--turn) * 0.4) ease-in both;
+}
+
+::view-transition-new(.part) {
+  animation: come calc(var(--turn) * 0.7) cubic-bezier(0.3, 0, 0.1, 1) calc(var(--turn) * 0.3) both;
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(left),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(left) {
+  --away: calc(var(--cell) * -2.5) 0;
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(about),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(about) {
+  --away: 0 calc(var(--cell) * 1.5);
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(right),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(right) {
+  --away: calc(var(--cell) * 2.5) 0;
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-1),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-1) {
+  --away: calc(var(--cell) * -2) calc(var(--cell) * -2);
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-2),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-2) {
+  --away: calc(var(--cell) * 2) calc(var(--cell) * -2);
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-3),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-3) {
+  --away: calc(var(--cell) * 2.5) calc(var(--cell) * 1.5);
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-4),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-4) {
+  --away: calc(var(--cell) * -2.5) calc(var(--cell) * 1.5);
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(note),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(note) {
+  --away: 0 calc(var(--cell) * 2.5);
+}
+
+@keyframes go {
+  80%,
+  to {
+    opacity: 0;
+  }
+
+  to {
+    translate: var(--away);
+  }
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    translate: var(--away);
+  }
+
+  35% {
+    opacity: 1;
   }
 }

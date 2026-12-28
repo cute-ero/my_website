@@ -1,21 +1,24 @@
 <script lang="ts">
   import type { Row } from '../lib/glance';
+  import { isOutside } from '../lib/links';
 
   let { rows }: { rows: Row[] } = $props();
 </script>
 
-<!-- A list where every row is a link: a name, and a few quiet words under it. -->
+<!-- A list where every row is a link: a name, and maybe a few quiet words under it. -->
 <ul>
-  {#each rows as { href, name, text, isOpen } (name)}
+  {#each rows as { href, name, text, aside, isOpen, wasOpen } (href)}
     <li>
       <a
         {href}
-        target={href.startsWith('#') ? undefined : '_blank'}
-        rel={href.startsWith('#') ? undefined : 'noreferrer'}
+        target={isOutside(href) ? '_blank' : undefined}
+        rel={isOutside(href) ? 'noreferrer' : undefined}
         aria-current={isOpen ? 'true' : undefined}
+        data-here={isOpen || wasOpen ? '' : undefined}
       >
         <strong>{name}</strong>
-        <span>{text}</span>
+        {#if text}<span>{text}</span>{/if}
+        {#if aside}<small>{aside}</small>{/if}
       </a>
     </li>
   {/each}
@@ -70,6 +73,23 @@
     color: var(--quiet);
     font-size: var(--size-small);
     text-wrap: balance;
+  }
+
+  a:has(small) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    align-items: baseline;
+  }
+
+  small {
+    color: var(--quiet);
+    font-size: var(--size-small);
+    white-space: nowrap;
+  }
+
+  a:is(:hover, :focus-visible) > small {
+    translate: none;
   }
 
   /* Red is for the row that is open, never for hover. */

@@ -141,6 +141,10 @@ export function rulesAt(before: Rule[], after: Rule[], at: number): Rule[] {
 }
 
 /** Everything as it looks after `at` milliseconds. */
-export function sceneAt(trips: Trip[], before: Rule[], after: Rule[], at: number): Scene {
-  return { letters: trips.map((trip) => letterAt(trip, at)), rules: rulesAt(before, after, at) };
+export function sceneAt(trips: Trip[], before: Scene, after: Scene, at: number): Scene {
+  return {
+    letters: trips.map((trip) => letterAt(trip, at)),
+    rules: rulesAt(before.rules, after.rules, at),
+    ground: after.ground,
+  };
 }

@@ -14,18 +14,23 @@
   --quiet: color-mix(in srgb, var(--ink) 68%, var(--page));
   --faint: color-mix(in srgb, var(--ink) 18%, var(--page));
 
+  --bar: color-mix(in srgb, var(--ink) 26%, var(--page));
+
   /* A box is only a shade away from the page, and warm: gold and ink stirred into the page. */
   --shade: color-mix(in srgb, color-mix(in srgb, var(--gold) 65%, var(--ink)) 5%, var(--page));
   /* A row under the pointer: barely lighter than its box. */
   --shade-hover: #ffffff;
   /* Red words and icons lean a little to ink, so they stay easy to read. */
   --red-text: color-mix(in srgb, var(--red) 92%, var(--ink));
+  /* Gold words on a light page are the same gold, only deep enough to read. */
+  --gold-text: oklch(from var(--gold) 0.62 0.125 h);
 
   /* The step all places and sizes are counted in: 40 of them across a 1440 wide screen. */
   --cell: round(2.25rem, 1px);
 
   --size-small: 0.8125rem;
   --size-text: 0.9375rem;
+  --size-read: 1.0625rem;
   --size-lead: 1.125rem;
   --size-title: 1.375rem;
   --size-head: 2.25rem;
@@ -38,9 +43,23 @@
   --hover: 160ms ease-out;
 
   /* The outline of a box on a diagram that something just reached. */
-
   --lit: 0 0 0 0.1875rem var(--red);
-  --turn: 720ms;
+
+  /* One page turning into another. Every part of it is a share of this. From home to the showcase the
+     blocks go on a little after it (turn.css), so the turns without them get --turn-long. */
+  --turn: 500ms;
+  --turn-long: 640ms;
+  /* It sets off softly, and lands long and softly. */
+  --glide: cubic-bezier(0.7, 0, 0.15, 1);
+
+  /* What key words turn into on their way in a box of changing words. */
+  --dot-one: var(--red);
+  --dot-two: var(--gold);
+
+  /* An ink ground, and the words on it. They have names of their own because a box on a ground
+     changes what ink and page mean inside it. */
+  --ground-ink: var(--ink);
+  --on-ink: var(--page);
 }
 
 /* Dark mode: the pure black, white and greys of Breader. */
@@ -50,7 +69,9 @@
   --ink: #ffffff;
   --quiet: #999999;
   --faint: #2b2b2b;
+  --bar: #4a4a4a;
   --shade: #141414;
   --shade-hover: #1c1c1c;
   --red-text: color-mix(in srgb, var(--red) 85%, var(--ink));
+  --gold-text: var(--gold);
 }

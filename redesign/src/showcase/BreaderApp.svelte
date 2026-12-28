@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { Ask, ServerName } from '../diagrams/asks';
+  import { followPushes } from '../lib/pushes';
+  import { getStep } from './glide';
 
   // Breader itself, its own code, with a pretend server of its own (demo/). It is drawn at the
   // width of a real screen and made smaller to fit, so it lays itself out as it does there.
@@ -9,6 +11,8 @@
     off = [],
     onask,
   }: { screenWidth: number; off?: ServerName[]; onask?: (ask: Ask) => void } = $props();
+
+  const step = getStep();
 
   let frame: HTMLIFrameElement;
   let width = $state(0);
@@ -39,6 +43,7 @@
     const touch = () => (isTouched = true);
     frame.contentWindow!.addEventListener('pointerdown', touch, true);
     frame.contentWindow!.addEventListener('keydown', touch, true);
+    followPushes(frame.contentWindow!, step);
     tellOff();
   }
 

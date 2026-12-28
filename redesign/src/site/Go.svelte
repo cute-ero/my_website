@@ -1,11 +1,11 @@
 <script lang="ts">
-  let { href, name }: { href: string; name: string } = $props();
+  import { isOutside } from '../lib/links';
 
-  const isOutside = $derived(!href.startsWith('#'));
+  let { href, name }: { href: string; name: string } = $props();
 </script>
 
 <!-- The one kind of big button. -->
-<a {href} target={isOutside ? '_blank' : undefined} rel={isOutside ? 'noreferrer' : undefined}>{name}</a>
+<a {href} target={isOutside(href) ? '_blank' : undefined} rel={isOutside(href) ? 'noreferrer' : undefined}>{name}</a>
 
 <style>
   a {

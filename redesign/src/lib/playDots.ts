@@ -1,29 +1,42 @@
 import { pairUp, sceneAt, TIME, type Point } from './dots';
+import { COLOR_TIME, grainsOf, radiusAt, type Grain } from './halftone';
 import type { Letter, Rule, Scene } from './letters';
+import { Stamps } from './stamps';
 
-function drawLetter(paint: CanvasRenderingContext2D, { text, x, y, foot, width, font, color, size, dot }: Letter) {
-  if (size > 0) {
-    paint.save();
-    paint.globalAlpha = Math.min(1, size * 1.3);
-    paint.translate(x, y);
-    paint.scale(size, size);
-    paint.font = font;
-    paint.fillStyle = color;
-    paint.fillText(text, -width / 2, foot);
-    paint.restore();
+function drawLetter(paint: CanvasRenderingContext2D, { text, x, y, foot, width, font, color }: Letter) {
+  paint.font = font;
+  paint.fillStyle = color;
+  paint.fillText(text, x - width / 2, y + foot);
+}
+
+/** A letter on its way: small, or partly a dot. */
+function drawSmall(paint: CanvasRenderingContext2D, letter: Letter, stamps: Stamps) {
+  if (letter.size > 0) {
+    paint.globalAlpha = Math.min(1, letter.size * 1.3);
+    stamps.letter(paint, letter);
+    paint.globalAlpha = 1;
   }
-  if (size < 1) {
-    paint.fillStyle = dot.color;
-    paint.beginPath();
-    paint.arc(x, y, dot.radius * (1 - size), 0, Math.PI * 2);
-    paint.fill();
-  }
+  stamps.dot(paint, letter);
 }
 
 function drawRule(paint: CanvasRenderingContext2D, { right, bottom, width, height, color }: Rule) {
   paint.fillStyle = color;
   // Whole pixels, as the browser draws it on the page.
   paint.fillRect(right - width, Math.round(bottom) - height, width, height);
+}
+
+// How far apart the dots are that the old color of a box breaks into, counted in letters of 1rem.
+const GRAIN = 0.9;
+
+function drawGround(paint: CanvasRenderingContext2D, color: string, grains: Grain[], step: number, at: number) {
+  paint.fillStyle = color;
+  paint.beginPath();
+  for (const grain of grains) {
+    const radius = radiusAt(grain, at, step);
+    paint.moveTo(grain.x + radius, grain.y);
+    paint.arc(grain.x, grain.y, radius, 0, Math.PI * 2);
+  }
+  paint.fill();
 }
 
 /** Lays the canvas over `box`, as sharp as the screen and on whole pixels, so nothing on it blurs. */
@@ -44,26 +57,43 @@ function fit(canvas: HTMLCanvasElement, box: DOMRect): CanvasRenderingContext2D 
   return paint;
 }
 
-/** Plays the change on the canvas in a box, then calls `onEnd`. Stopped early, it gives what is on screen then. */
-export function playDots(canvas: HTMLCanvasElement, before: Scene, after: Scene, press: Point, onEnd: () => void) {
-  const paint = fit(canvas, canvas.parentElement!.getBoundingClientRect());
+/** Plays the change on the canvas in a box, in `time` milliseconds, then calls `onEnd`. Stopped early,
+    it gives what is on screen then. */
+export function playDots(
+  canvas: HTMLCanvasElement,
+  before: Scene,
+  after: Scene,
+  press: Point,
+  onEnd: () => void,
+  time = TIME,
+) {
+  const box = canvas.parentElement!.getBoundingClientRect();
+  const paint = fit(canvas, box);
   const style = getComputedStyle(canvas);
-  const colors = ['--red', '--gold'].map((name) => style.getPropertyValue(name));
+  const colors = ['--dot-one', '--dot-two'].map((name) => style.getPropertyValue(name));
   const trips = pairUp(before.letters, after.letters, press, colors);
+  const step = parseFloat(getComputedStyle(document.documentElement).fontSize) * GRAIN;
+  const isRecolored = before.ground !== after.ground;
+  const grains = isRecolored ? grainsOf(box.width, box.height, press, step) : [];
+  const stamps = new Stamps([...before.letters, ...after.letters], colors, devicePixelRatio);
   const start = performance.now();
   let scene = before;
   let frame = 0;
 
   function draw() {
-    const at = performance.now() - start;
+    const at = ((performance.now() - start) / time) * TIME;
     if (at >= TIME) {
       onEnd();
       return;
     }
-    scene = sceneAt(trips, before.rules, after.rules, at);
-    paint.clearRect(-1, -1, canvas.width, canvas.height);
+    scene = sceneAt(trips, before, after, at);
+    paint.clearRect(-1, -1, canvas.width + 2, canvas.height + 2);
+    if (at < COLOR_TIME) drawGround(paint, before.ground, grains, step, at);
     scene.rules.forEach((rule) => drawRule(paint, rule));
-    scene.letters.forEach((letter) => drawLetter(paint, letter));
+    for (const letter of scene.letters) {
+      if (letter.size === 1) drawLetter(paint, letter);
+      else drawSmall(paint, letter, stamps);
+    }
     frame = requestAnimationFrame(draw);
   }
 

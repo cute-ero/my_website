@@ -1,5 +1,10 @@
+import { BREADER_MAP } from '../diagrams/breaderPlan.ts';
+import type { Plan } from '../diagrams/plans.ts';
+
 // Everything on the scratchpad, word for word from the live site
 // (frontend/src/content/scratchpad.ts), newest first. What it calls writeups are blogs here.
+// Where that one has a picture of a system, this one has a map, drawn by the page itself. Its links to
+// Dodo and Breader are left out, as home has both.
 export interface Note {
   id: string;
   name: string;
@@ -8,7 +13,7 @@ export interface Note {
   minutes?: number;
   tags?: string[];
   body: string[];
-  image?: { src: string; alt: string; caption: string; width: number; height: number; afterParagraph: number };
+  map?: { plan: Plan; about: string; afterParagraph: number };
   video?: { src: string; poster: string; caption: string };
   link?: { name: string; href: string };
 }
@@ -53,12 +58,9 @@ export const SECTIONS: Section[] = [
           "Next up is a pool of free storage buckets for manga pages, R2, Backblaze B2, Tigris and Fastly, so the chapters people are reading sit closer to them. It's already built, just not switched on yet.",
           "Go read something on [breader.site](https://breader.site)! It's open source too, at [github.com/cute-ero/breader](https://github.com/cute-ero/breader)."
         ],
-        "image": {
-          "src": "/media/breader-infra.webp",
-          "alt": "Breader's infrastructure: readers reach Cloudflare's edge cache and the app on Cloudflare Pages, which picks the fastest of a ThinkPad in India, GCP in Oregon, or an Azure standby in Singapore woken by an AWS watcher. Every write goes to Supabase in Mumbai, and change_log feeds a read copy on the ThinkPad and on GCP. Azure calls Modal for voices.",
-          "caption": "How Breader runs right now. Dashed lines only happen when needed.",
-          "width": 3600,
-          "height": 2120,
+        "map": {
+          "plan": BREADER_MAP,
+          "about": "Breader's infrastructure: readers reach Cloudflare's edge cache and the app on Cloudflare Pages, which picks the fastest of a ThinkPad in India, GCP in Oregon, or an Azure standby in Singapore woken by an AWS watcher. Every write goes to Supabase in Mumbai, and change_log feeds a read copy on the ThinkPad and on GCP. Azure calls Modal for voices.",
           "afterParagraph": 1
         }
       },
@@ -588,30 +590,6 @@ export const SECTIONS: Section[] = [
     "name": "Links",
     "notes": [
       {
-        "id": "dodo",
-        "name": "Dodo",
-        "date": "28 Oct 2026",
-        "body": [
-          "My web framework for Mojo, with the server, client and database drivers in one package. AI and GPU work are next."
-        ],
-        "link": {
-          "name": "github.com",
-          "href": "https://github.com/dodo-mojo/dodo"
-        }
-      },
-      {
-        "id": "breader",
-        "name": "Breader",
-        "date": "3 Oct 2026",
-        "body": [
-          "My immersive e-reader for books and manga, free and open source."
-        ],
-        "link": {
-          "name": "breader.site",
-          "href": "https://breader.site"
-        }
-      },
-      {
         "id": "anilist",
         "name": "Anilist",
         "date": "26 Aug 2026",
@@ -639,23 +617,21 @@ export const SECTIONS: Section[] = [
   }
 ];
 
-// Blogs are kept newest first, so the first one is the latest.
-export const LATEST_BLOG = SECTIONS[0].notes[0];
+// Every section is kept newest first.
+export const [BLOGS, INTERESTING, IDEAS, FINDS] = SECTIONS;
+export const LATEST_BLOG = BLOGS.notes[0];
 
-export interface NotePlace {
-  section: Section;
-  note: Note;
+export function blogById(id: string | undefined): Note | undefined {
+  return BLOGS.notes.find((blog) => blog.id === id);
 }
 
-export const NOTES: NotePlace[] = SECTIONS.flatMap((section) => section.notes.map((note) => ({ section, note })));
-
-// The note an address names: its section and itself, or the first ones when they are unknown.
-export function openNote(sectionId: string | undefined, noteId: string | undefined): NotePlace {
-  const section = SECTIONS.find((known) => known.id === sectionId) ?? SECTIONS[0];
-  const note = section.notes.find((known) => known.id === noteId) ?? section.notes[0];
-  return { section, note };
+/** A short note, one that is read on the scratchpad itself. */
+export function noteById(id: string | undefined): Note | undefined {
+  const notes = [INTERESTING, IDEAS, FINDS].flatMap((section) => section.notes);
+  return notes.find((note) => note.id === id);
 }
 
-export function noteById(id: string): NotePlace | undefined {
-  return NOTES.find(({ note }) => note.id === id);
+/** The section a note is in. */
+export function sectionOf(note: Note): Section {
+  return SECTIONS.find((section) => section.notes.includes(note))!;
 }

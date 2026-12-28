@@ -1,6 +1,6 @@
 <script lang="ts">
   import { NAME } from '../lib/content';
-  import { PARTS, type Part } from '../lib/place';
+  import { addressOf, PARTS, type Part } from '../lib/place';
   import Sound from './Sound.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
 
@@ -8,14 +8,14 @@
 </script>
 
 <header>
-  <a class="name" href="#home">{NAME}</a>
+  <a class="name" href={addressOf('home')}>{NAME}</a>
   <div class="tools">
     <ThemeToggle />
     <Sound />
   </div>
   <nav>
     {#each PARTS as name (name)}
-      <a href="#{name}" aria-current={name === part ? 'true' : undefined}>{name}</a>
+      <a href={addressOf(name)} aria-current={name === part ? 'true' : undefined}>{name}</a>
     {/each}
   </nav>
 </header>
@@ -28,7 +28,7 @@
     display: flex;
     align-items: center;
     height: calc(var(--cell) * 2);
-    padding-inline: calc(50vw - var(--cell) * 18);
+    padding-inline: calc(50% - var(--cell) * 18);
     background: var(--page);
   }
 

@@ -1,7 +1,8 @@
 import type { Plan } from './plans';
 
 // The grid: the phone, what Cloudflare does, the servers, what each one keeps by it, the database.
-const [PHONE, CLOUDFLARE, SERVERS, BESIDE, DATA] = [0, 18, 42, 66, 90];
+const COLUMNS = [0, 18, 42, 66, 90];
+const [PHONE, CLOUDFLARE, SERVERS, BESIDE, DATA] = COLUMNS;
 const ROWS = [8, 29, 50, 71, 92];
 const [ONE, TWO, THREE, FOUR, FIVE] = ROWS;
 
@@ -86,4 +87,18 @@ export const BREADER_PLAN: Plan = {
       ],
     },
   ],
+};
+
+const READERS = { name: '10,000+', about: 'Readers worldwide', isElsewhere: false };
+
+// The same map standing still, for a blog. Its readers have a box of their own in place of the
+// phone, so the five columns are spread evenly.
+export const BREADER_MAP: Plan = {
+  ...BREADER_PLAN,
+  nodes: BREADER_PLAN.nodes.map((node) => {
+    const x = COLUMNS.indexOf(node.x) * 25;
+    if (node.id === 'app') return { ...node, ...READERS, x };
+    return { ...node, x };
+  }),
+  runs: [],
 };

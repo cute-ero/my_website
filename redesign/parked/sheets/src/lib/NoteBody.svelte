@@ -5,7 +5,7 @@
   let { note }: { note: Note } = $props();
 </script>
 
-<!-- The full text of one blog. The parent gives it a scroll area at least 60ch wide, which is
+<!-- The full text of one writeup. The parent gives it a scroll area at least 60ch wide, which is
      also a size container, so the video always fits in it whole. -->
 <div class="body">
   {#if note.video}
@@ -31,6 +31,7 @@
 </div>
 
 <style>
+  /* About 60 to 70 letters on a line in every font of the review bar. */
   .body {
     display: grid;
     gap: 1.1em;
@@ -40,7 +41,7 @@
     text-wrap: pretty;
   }
 
-  /* One blog draws a small flow chart with line breaks. */
+  /* One writeup draws a small flow chart with line breaks. */
   p {
     white-space: pre-line;
     overflow-wrap: break-word;
@@ -78,6 +79,6 @@
   video {
     width: min(22em, 100cqh);
     aspect-ratio: 1;
-    background: #000;
+    background: var(--ink);
   }
 </style>

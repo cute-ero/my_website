@@ -4,6 +4,9 @@ export interface Piece {
   href?: string;
 }
 
+/** Whether an address leaves this site. Those open in a new tab. */
+export const isOutside = (href: string) => /^https?:/.test(href);
+
 const LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
 
 export function splitLinks(paragraph: string): Piece[] {

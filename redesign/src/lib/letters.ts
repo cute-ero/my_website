@@ -30,11 +30,19 @@ export interface Rule {
 export interface Scene {
   letters: Letter[];
   rules: Rule[];
+  /** The color of the box. */
+  ground: string;
 }
 
 // How big the dot of a letter is, next to the width of that letter.
 const DOT = 0.2;
 const KEY_DOT = 0.29;
+
+/** The part of the screen where the words of `parent` can be seen: inside its own list, if it is in one. */
+function seenOf(parent: Element, page: Element) {
+  const { top, bottom } = (parent.closest('.scrolls') ?? page).getBoundingClientRect();
+  return { top: Math.max(top, 0), bottom: Math.min(bottom, innerHeight) };
+}
 
 function lettersOf(page: Element, corner: DOMRect): Letter[] {
   const letters: Letter[] = [];
@@ -45,6 +53,9 @@ function lettersOf(page: Element, corner: DOMRect): Letter[] {
   while (texts.nextNode()) {
     const node = texts.currentNode as Text;
     const parent = node.parentElement!;
+    const seen = seenOf(parent, page);
+    const place = parent.getBoundingClientRect();
+    if (place.bottom < seen.top || place.top > seen.bottom || parent.matches('.unseen')) continue;
     const { fontWeight, fontSize, fontFamily, color } = getComputedStyle(parent);
     const phrase = parent.closest('h1, h2, strong') ?? undefined;
     const font = `${fontWeight} ${fontSize} ${fontFamily}`;
@@ -56,6 +67,8 @@ function lettersOf(page: Element, corner: DOMRect): Letter[] {
       range.setStart(node, index);
       range.setEnd(node, index + 1);
       const { left, top, width, height } = range.getBoundingClientRect();
+      // What is scrolled out of sight is not drawn.
+      if (top + height > seen.bottom + height / 2 || top < seen.top - height / 2) continue;
       letters.push({
         text,
         x: left + width / 2 - corner.left,
@@ -74,9 +87,11 @@ function lettersOf(page: Element, corner: DOMRect): Letter[] {
 }
 
 function rulesOf(page: Element, corner: DOMRect, letters: Letter[]): Rule[] {
-  return [...page.querySelectorAll('.heading')].map((heading) => {
+  return [...page.querySelectorAll('.heading')].flatMap((heading) => {
     const { width, height, backgroundColor } = getComputedStyle(heading, '::after');
-    const first = letters.find((letter) => letter.phrase === heading.firstElementChild)!;
+    const first = letters.find((letter) => letter.phrase === heading.firstElementChild);
+    // It has been scrolled out of sight.
+    if (!first) return [];
     return {
       right: heading.getBoundingClientRect().right - corner.left,
       bottom: first.y + first.foot,
@@ -91,5 +106,5 @@ function rulesOf(page: Element, corner: DOMRect, letters: Letter[]): Rule[] {
 export function sceneOf(page: Element, box: Element): Scene {
   const corner = box.getBoundingClientRect();
   const letters = lettersOf(page, corner);
-  return { letters, rules: rulesOf(page, corner, letters) };
+  return { letters, rules: rulesOf(page, corner, letters), ground: getComputedStyle(box).backgroundColor };
 }

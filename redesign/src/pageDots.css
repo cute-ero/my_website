@@ -1,0 +1,68 @@
+/* How a blog opens and closes (pageDots.ts). `.page-dots` lies over the page with a copy of the old
+   one and the letters on a canvas. The new page is `.in-dots` until its own letters show. */
+.page-dots {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.page-dots > * {
+  position: absolute;
+}
+
+.page-dots main {
+  inset-inline: 0;
+}
+
+/* The letters are on the canvas. */
+.page-dots main,
+.in-dots {
+  -webkit-text-fill-color: transparent;
+}
+
+.in-dots {
+  user-select: none;
+}
+
+/* A box is cut into even dots. At first they are so wide that no gap is left between two. */
+@property --grain {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:is(.page-dots, .in-dots) .box {
+  --step: 0.9rem;
+  mask: radial-gradient(circle, #000 var(--grain), transparent calc(var(--grain) + 0.5px)) 0 0 / var(--step) var(--step);
+  animation: shrink-grains calc(var(--turn-long) * 0.75) cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.in-dots .box {
+  animation-direction: reverse;
+  animation-delay: calc(var(--turn-long) * 0.25);
+}
+
+@keyframes shrink-grains {
+  from {
+    --grain: 0.68rem;
+  }
+
+  to {
+    --grain: -0.5px;
+  }
+}
+
+/* What is neither a letter nor a box, like a video or a map, just fades. */
+.page-dots main > * {
+  animation: fade calc(var(--turn-long) * 0.3) ease-out calc(var(--turn-long) * 0.47) both;
+}
+
+.page-dots main > .blog {
+  animation-delay: 0ms;
+}
+
+.in-dots > .blog {
+  animation: fade calc(var(--turn-long) * 0.47) ease-in calc(var(--turn-long) * 0.53) reverse both;
+}

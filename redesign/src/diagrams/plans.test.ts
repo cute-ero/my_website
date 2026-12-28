@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pathOf, type Ask } from './asks.ts';
-import { BREADER_PLAN } from './breaderPlan.ts';
+import { BREADER_MAP, BREADER_PLAN } from './breaderPlan.ts';
 import { CNC_PLAN } from './cncPlan.ts';
 import { isOn, lineOf, meets, pointOn, stopsOf, type Line, type Plan } from './plans.ts';
 
@@ -17,6 +17,7 @@ function isWired(plan: Plan, way: string): boolean {
 // The room under each plan for its line of words, in letters.
 const PLANS = [
   { plan: BREADER_PLAN, room: 44 },
+  { plan: BREADER_MAP, room: 44 },
   { plan: CNC_PLAN, room: 38 },
 ];
 

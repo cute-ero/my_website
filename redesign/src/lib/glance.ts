@@ -23,8 +23,12 @@ export interface Item {
 export interface Row {
   href: string;
   name: string;
-  text: string;
+  text?: string;
+  // At the end of the line, like a date.
+  aside?: string;
   isOpen?: boolean;
+  // Its page was open last, so its list is scrolled to it.
+  wasOpen?: boolean;
 }
 
 export const ABOUT_ME = [
@@ -32,12 +36,11 @@ export const ABOUT_ME = [
   '2026 CS graduate, based in *Jaipur, India*',
 ];
 
-// The two most impressive things, each with a window in the showcase, and the newest blog. The blog
-// opens on the live site until the scratchpad has its page here.
+// The two most impressive things, each with a window in the showcase, and the newest blog.
 export const QUICK_LINKS: Row[] = [
   { href: '#showcase', name: 'My Flagship Project', text: 'Breader' },
   { href: '#showcase/pde', name: 'My Most Recent Professional Work', text: 'Applied AI @ Precision Design & Engineering' },
-  { href: `https://anubhav-qt.dev/scratchpad/${LATEST_BLOG.id}`, name: 'My Latest Blog', text: LATEST_BLOG.name },
+  { href: `/scratchpad/${LATEST_BLOG.id}`, name: 'My Latest Blog', text: LATEST_BLOG.name },
 ];
 
 export const EXPERIENCE: Item[] = [

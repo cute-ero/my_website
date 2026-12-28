@@ -66,14 +66,6 @@
     gap: 0.125rem;
   }
 
-  .unseen {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   a,
   button {
     display: block;

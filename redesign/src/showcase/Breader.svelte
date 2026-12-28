@@ -1,6 +1,11 @@
+<script lang="ts" module>
+  let wasStarted = false;
+</script>
+
 <script lang="ts">
   import Infra from '../diagrams/Infra.svelte';
   import type { ServerName } from '../diagrams/asks';
+  import { afterTurn } from '../lib/turn';
   import Go from '../site/Go.svelte';
   import BreaderApp from './BreaderApp.svelte';
   import { SCREEN_OF_LAPTOP, SCREEN_OF_PHONE } from './screens';
@@ -14,6 +19,10 @@
   let off = $state<ServerName[]>([]);
   let infra = $state<Infra>();
   let isPhoneLit = $state(false);
+
+  // The first time, the app takes a moment to start, and a page that is turning would stand still.
+  const start = wasStarted ? undefined : afterTurn();
+  wasStarted = true;
 </script>
 
 <Window>
@@ -25,7 +34,9 @@
     </header>
 
     {#if tab === DESKTOP}
-      <BreaderApp screenWidth={SCREEN_OF_LAPTOP} />
+      {#await start then}
+        <BreaderApp screenWidth={SCREEN_OF_LAPTOP} />
+      {/await}
     {:else}
       <div class="mobile">
         <div class={['phone', { lit: isPhoneLit }]}><BreaderApp screenWidth={SCREEN_OF_PHONE} {off} onask={(ask) => infra?.show(ask)} /></div>

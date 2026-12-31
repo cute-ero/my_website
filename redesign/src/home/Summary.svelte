@@ -3,6 +3,7 @@
   import { ABOUT_ME, QUICK_LINKS, type Item } from '../lib/glance';
   import DotsBox from '../site/DotsBox.svelte';
   import Rows from '../site/Rows.svelte';
+  import SongPlayer from '../site/SongPlayer.svelte';
   import Doors from './Doors.svelte';
   import Facts from './Facts.svelte';
   import { fadeAfter } from './fadeAfter';
@@ -26,6 +27,7 @@
   {/if}
 
   {#snippet footer()}
+    {#if item?.song}<div class="song" transition:fade={fadeAfter(300)}><SongPlayer song={item.song} /></div>{/if}
     <footer>
       <Doors {item} />
       {#if !item}<div class="contact" transition:fade={fadeAfter(300)}><Links /></div>{/if}
@@ -46,6 +48,10 @@
 
   .quick + :global(ul) {
     --row-gap: 2rem;
+  }
+
+  .song {
+    margin-bottom: 1.75rem;
   }
 
   footer {

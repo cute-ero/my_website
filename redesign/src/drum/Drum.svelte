@@ -5,6 +5,7 @@
   import Links from '../home/Links.svelte';
   import Words from '../showcase/pde/Words.svelte';
   import DotsBox from '../site/DotsBox.svelte';
+  import SongPlayer from '../site/SongPlayer.svelte';
   import Arrow from './Arrow.svelte';
   import Count from './Count.svelte';
   import { Facts } from './facts.svelte';
@@ -33,6 +34,9 @@
         {#each shown as text (text)}<Words {text} />{/each}
       </div>
     </DotsBox>
+    {#if item.song}
+      <div class="tune" in:fade={fadeAfter(300)} out:fade={fadeAfter(0)}><SongPlayer song={item.song} /></div>
+    {/if}
     <footer>
       {#key item}
         {#if item.period}
@@ -79,6 +83,7 @@
 
   /* The box of the words is the page itself here, and a fact too long for its room scrolls in it. */
   .stage > :global(.box) {
+    grid-area: 1 / 1;
     min-height: 0;
     padding: calc(var(--top) + 0.5rem) var(--side) 0;
     background: var(--page);
@@ -89,6 +94,14 @@
     padding-bottom: 0.75rem;
     overflow: hidden auto;
     mask: linear-gradient(#000 calc(100% - 0.75rem), transparent);
+  }
+
+  /* In the room under the words, which it does not take from them. */
+  .tune {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: end;
+    padding: 0 var(--side) 1.25rem;
   }
 
   h1 {
@@ -109,6 +122,7 @@
 
   /* Every place has its size, also with nothing in it. What goes and what comes share one. */
   footer {
+    grid-area: 2 / 1;
     display: grid;
     grid-template: 'count count' 0.1875rem 'left right' 3rem / minmax(0, 1fr) auto;
     gap: 0.75rem;
@@ -154,6 +168,26 @@
       --size-fact: var(--size-text);
     }
 
+    .tune {
+      padding-bottom: 0.75rem;
+    }
+
+    /* The name of the song stands over its bars, beside the button. */
+    .tune :global(.song) {
+      grid-template: auto minmax(0, 1fr) / 3rem minmax(0, 1fr);
+      row-gap: 0.25rem;
+      height: 3rem;
+    }
+
+    .tune :global(.song p) {
+      grid-area: 1 / 2;
+      line-height: 1.2;
+    }
+
+    .tune :global(.song button) {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+
     .stage > :global(.box) {
       padding-top: var(--top);
     }
@@ -187,6 +221,10 @@
       margin-top: 0.625rem;
     }
 
+    .tune {
+      padding-bottom: 0.375rem;
+    }
+
     .words :global(p) {
       line-height: 1.4;
     }
@@ -201,6 +239,19 @@
   @media (height < 30rem) {
     .drum {
       grid-template: minmax(0, 1fr) / minmax(0, 4fr) minmax(0, 3fr);
+    }
+  }
+
+  /* And lower still there is none for the song's bars, so its play button stands beside the one to GitHub. */
+  @media (height < 24rem) {
+    .tune {
+      grid-row: 2;
+      justify-self: start;
+      margin-left: 6.375rem;
+    }
+
+    .tune :global(.song :is(p, .wave)) {
+      display: none;
     }
   }
 </style>

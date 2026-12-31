@@ -131,7 +131,12 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
 - `src/named.css`: the hover label. An icon gets one with the class `named` and its `aria-label`.
 - `src/home/`: the three boxes. What the middle says about a job or project is in
   `src/lib/glance.ts`: four to six points each, the first an introduction, the rest two lines long.
-  One feat that needs the room may take four lines, like Breader's AI pipeline.
+  One feat that needs the room may take four lines, like Breader's AI pipeline. A project with a song has
+  two or three short ones, as the song says more.
+- `src/site/SongPlayer.svelte` plays Jello's song, "A Wild Dream" (`src/lib/song.ts`), under its points on
+  both layouts. Its bars are how loud the song really is, measured from the file. What was played is ink
+  and only the bar it is at is red. A press or a pull on the bars jumps. It loads at the first press, and
+  stops when another project is picked.
 - In the middle box only a job has words under its heading: its dates, like "Sep 2026 - Present". The
   role is only in the list, and a project has nothing there.
 - Stars in a point mark its key words, one or two in each. They show in full ink, the rest is quiet,
@@ -159,7 +164,8 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
   changes at the moment the picture starts to turn.
 - `src/site/Sound.svelte`: one hour of lofi on loop, loaded at the first press, playing on across
   pages. `public/media/lofi.m4a` is 23 songs of "Lo-fi And Chill" by HoliznaCC0 (Free Music Archive,
-  public domain, CC0), joined with 3 second blends and evened to -20 LUFS.
+  public domain, CC0), joined with 3 second blends and evened to -20 LUFS. It makes room for a song
+  that plays on the page (`src/site/heard.svelte.ts`) and goes on after it, if it was on before.
 - `src/scratchpad/`: `Scratchpad.svelte` is the list and the notes, `Blog.svelte` one blog's page. The
   middle boxes here and on home are the same `src/site/DotsBox.svelte`. Lists are held to five rows by
   `src/site/ScrollList.svelte`. A picture of a system is never an image: a blog has a `map`, a plan drawn

@@ -8,13 +8,14 @@ import { readPlace } from './place.ts';
 const ITEMS = [...EXPERIENCE, ...PROJECTS];
 
 test('every job and project has an introduction, then points of about the same length', () => {
-  for (const { name, points } of ITEMS) {
-    assert.ok(points.length >= 4 && points.length <= 6, name);
+  for (const { name, points, song } of ITEMS) {
+    const [least, most, shortest] = song ? [2, 3, 60] : [4, 6, 80];
+    assert.ok(points.length >= least && points.length <= most, name);
     const [introduction, ...rest] = points.map((point) => point.replaceAll('*', ''));
     assert.ok(introduction.length <= 140, introduction);
     const long = rest.filter((point) => point.length > 92);
     assert.ok(long.length <= 1, `${name} has more than one long point`);
-    for (const point of rest) assert.ok(point.length >= 80 && point.length <= 180, `${point.length}: ${point}`);
+    for (const point of rest) assert.ok(point.length >= shortest && point.length <= 180, `${point.length}: ${point}`);
   }
 });
 

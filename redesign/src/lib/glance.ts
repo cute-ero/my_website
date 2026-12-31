@@ -1,4 +1,5 @@
 import { LATEST_BLOG } from './notes.ts';
+import { WILD_DREAM, type Song } from './song.ts';
 
 // What home says about me, and about each job and project once it is clicked. Facts are from the
 // live site (site.ts and projects.ts on dev), the projects' own repos and me. Each has four to six
@@ -17,6 +18,8 @@ export interface Item {
   github?: string;
   // Only for a project people can open in the browser.
   live?: string;
+  // Something to hear says more than a point, so such a project has two or three short ones.
+  song?: Song;
 }
 
 // One line of a list that leads somewhere.
@@ -120,14 +123,12 @@ export const PROJECTS: Item[] = [
     name: 'Jello',
     about: 'Digital Audio Workstation (DAW) for end-to-end music production.',
     points: [
-      '*Music studio for macOS and Windows*, played on a normal computer keyboard instead of a piano or MIDI gear.',
-      'Wrote the *sound engine from scratch in C++*, including the synth, effects and song mixer.',
-      'Recreated *a guitar and a flute in pure code*, by copying how strings and air really move.',
-      'Built an AI agent that can write notes, shape sounds and *mix a whole song* when asked.',
-      'Lights up the *best next chords* on the keyboard while a song is written, strongest first.',
-      'The first song made fully in Jello is out, a four and a half minute track called *jellybean*.',
+      '*Music studio for macOS and Windows*, played on a normal computer keyboard.',
+      'Wrote the *C++ sound engine from scratch*, with its synth, effects and mixer.',
+      'Built an AI agent that writes notes, shapes sounds and *mixes whole songs*.',
     ],
     github: 'https://github.com/cute-ero/jello',
+    song: WILD_DREAM,
   },
   {
     id: 'paribelle',

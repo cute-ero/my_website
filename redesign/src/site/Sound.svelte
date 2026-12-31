@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { play } from '../lib/player';
+  import { heard } from './heard.svelte';
+
   // One hour of lofi hip hop, public domain: docs/design.md says where it comes from.
   const MUSIC = '/media/lofi.m4a';
 
@@ -8,20 +11,28 @@
 
   const label = $derived(isPaused ? 'Play music' : 'Stop music');
 
-  async function toggle() {
+  // It was on when a song began, so it goes on after that.
+  let isWaiting = false;
+
+  $effect(() => {
+    if (heard.song) {
+      isWaiting = !player.paused;
+      player.pause();
+    } else if (isWaiting) {
+      isWaiting = false;
+      play(player);
+    }
+  });
+
+  function toggle() {
     if (!player.paused) {
       player.pause();
       return;
     }
-    // The last try could not reach the music, so the player has to start fresh.
-    if (player.error) player.load();
-    try {
-      await player.play();
-    } catch (error) {
-      // Pressed again before the music came: the player has already said so itself.
-      const isStopped = error instanceof DOMException && error.name === 'AbortError';
-      if (!isStopped) isPaused = true;
-    }
+    // Only one of the two is heard.
+    isWaiting = false;
+    heard.song?.pause();
+    play(player);
   }
 </script>
 

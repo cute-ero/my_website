@@ -1,13 +1,11 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  // One color over the whole screen. It breaks into dots when a blog opens (grains.ts).
-  // Only its words scroll, so the dots know where they end (`.scrolls`, lib/letters.ts). `grown` is what a tile
-  // turns into (pad.css).
+  // One color over the whole screen. Only its words scroll (`.scrolls`, which App.svelte looks for).
   let { ground, children, foot }: { ground: string; children: Snippet; foot: Snippet } = $props();
 </script>
 
-<section class={['whole grown', ground]}>
+<section class={['whole', ground]}>
   <div class="words scrolls">{@render children()}</div>
   <footer>{@render foot()}</footer>
 </section>

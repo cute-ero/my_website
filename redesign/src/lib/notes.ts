@@ -10,11 +10,10 @@ export interface Note {
   name: string;
   line?: string;
   date: string;
-  minutes?: number;
   tags?: string[];
   body: string[];
   map?: { plan: Plan; phonePlan: Plan; about: string; afterParagraph: number };
-  video?: { src: string; poster: string; caption: string };
+  video?: { src: string; poster: string; caption: string; seconds: number };
   link?: { name: string; href: string };
 }
 
@@ -34,7 +33,6 @@ export const SECTIONS: Section[] = [
         "name": "Breader serves over 10,000 readers worldwide on a $0 hosting bill!",
         "line": "It all started with me wanting a minimal web e-reader, and now it has taught me the most about software engineering and distributed systems",
         "date": "27 Nov 2026",
-        "minutes": 3,
         "tags": [
           "breader",
           "engineering",
@@ -70,7 +68,6 @@ export const SECTIONS: Section[] = [
         "name": "The start of something big?",
         "line": "In October I said I hoped to make music of my own someday. Now I'm closer to my dream of making music that people would listen and enjoy!",
         "date": "12 Nov 2026",
-        "minutes": 4,
         "tags": [
           "jello",
           "music",
@@ -98,7 +95,8 @@ export const SECTIONS: Section[] = [
         "video": {
           "src": "/media/jellybean.mp4",
           "poster": "/media/jellybean-poster.jpg",
-          "caption": "jellybean, first piece of music created by me in Jello (4:26)"
+          "caption": "jellybean, first piece of music created by me in Jello (4:26)",
+          "seconds": 266
         }
       },
       {
@@ -106,7 +104,6 @@ export const SECTIONS: Section[] = [
         "name": "Homelabbing journey begins!",
         "line": "In August I said I wanted to turn my ThinkPad into a little server. Now it runs Breader and my family's store.",
         "date": "3 Oct 2026",
-        "minutes": 3,
         "tags": [
           "homelab",
           "infra",
@@ -132,7 +129,6 @@ export const SECTIONS: Section[] = [
         "name": "I Built the Software for My Family's Business",
         "line": "How I replaced INR 40K+ annual SaaS bills for my family business with a self-hosted ecosystem.",
         "date": "3 Oct 2026",
-        "minutes": 4,
         "tags": [
           "paribelle",
           "pom",
@@ -167,7 +163,6 @@ export const SECTIONS: Section[] = [
         "name": "I Lost to Gemini. Fuck You.",
         "line": "I started with Gemini generating cards from “trust me bro.” Then it pissed me off enough that I rebuilt Spoin so the model stopped being the system.",
         "date": "12 Sep 2026",
-        "minutes": 10,
         "tags": [
           "spoin",
           "llm",
@@ -319,7 +314,6 @@ export const SECTIONS: Section[] = [
         "name": "My Professional Journey till Now",
         "line": "How I went from my first internship in an open office in Jaipur to cofounding a startup, and what each one taught me.",
         "date": "7 Sep 2026",
-        "minutes": 7,
         "tags": [
           "career",
           "startups",
@@ -349,7 +343,6 @@ export const SECTIONS: Section[] = [
         "name": "Squeezing 499 Items/Min Out of Free-Tier Gemini",
         "line": "How the Spoin generation pipeline went from 16 cards/min to a 499/min peak (cards and questions combined) without paying for a single API key.",
         "date": "25 Aug 2026",
-        "minutes": 5,
         "tags": [
           "spoin",
           "llm",
@@ -368,7 +361,6 @@ export const SECTIONS: Section[] = [
         "name": "Weird but Cool Idea for a Story I Will Write Someday",
         "line": "A cool idea about how a boy discovers that humans are actually the furthest behind because of their own intelligence.",
         "date": "24 Aug 2026",
-        "minutes": 3,
         "tags": [
           "fiction",
           "worldbuilding"

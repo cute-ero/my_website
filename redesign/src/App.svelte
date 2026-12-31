@@ -7,15 +7,13 @@
   import { blogById } from './lib/notes';
   import { endPageDots, playPageDots } from './lib/pageDots';
   import { isPhone } from './lib/phone';
-  import { readPlace, type Place } from './lib/place';
+  import { isSamePage, readPlace, type Place } from './lib/place';
   import { endTurn, turn, turnOf } from './lib/turn';
-  import { playGrains } from './pad/grains';
   import './pad/pad.css';
   import Pad from './pad/Pad.svelte';
-  import { phoneTurnOf, sectionAt, tileOf } from './pad/places';
+  import { isNewScreen } from './pad/places';
   import Play from './play/Play.svelte';
   import Blog from './scratchpad/Blog.svelte';
-  import { groundOf } from './scratchpad/grounds';
   import Scratchpad from './scratchpad/Scratchpad.svelte';
   import Showcase from './showcase/Showcase.svelte';
   import Nav from './site/Nav.svelte';
@@ -32,8 +30,9 @@
   // The blog that was open last, so the list on the scratchpad shows it.
   let lastBlog = $state(placeNow().blog);
 
-  // On a phone, the section whose tile grows or shrinks in this turn.
-  let tile = $state.raw(tileOf(placeNow(), placeNow()));
+  // On a phone the next page is just there, so the second tap of a double tap would press something on it.
+  const DOUBLE_TAP = 300;
+  let changedAt = -DOUBLE_TAP;
 
   /** What scrolls: the words of a section on a phone, or else the whole page. Never the copy that the dots
       lay over it. */
@@ -58,16 +57,16 @@
     document.fonts.ready.then(() => scrollToKept(top));
   });
 
-  /** How one place changes into another. Without a change the page stays as it is. */
-  function changeOf(from: Place, to: Place) {
-    return isPhone.current ? phoneTurnOf(from, to) : turnOf(from, to);
+  /** Whether one place is another page than the other, so it starts at its own top. */
+  function isNewPage(from: Place, to: Place) {
+    return isPhone.current ? isNewScreen(from, to) : !isSamePage(from, to);
   }
 
   /** Puts the page of the address in place. A turn does this a moment after the click, and the address may
       lead somewhere else again by then. */
   function show() {
     const next = placeNow();
-    const isNew = changeOf(place, next) !== undefined;
+    const isNew = isNewPage(place, next);
     const top = history.state?.top;
     shown = addressNow();
     if (!isNew) {
@@ -79,38 +78,31 @@
 
     // Another page starts at its top, or where it was left. The showcase opens on its window by itself.
     const start = next.part === 'showcase' ? undefined : 0;
-    const before = scrollY;
     scrollTo({ top: 0, behavior: 'instant' });
     flushSync(() => (place = next));
     scrollToKept(top ?? start);
-    // On a phone the name scrolls with the page, so it comes from where it was on the last one (pad.css).
-    document.documentElement.style.setProperty('--name-from', `${scrollY - before}px`);
+    changedAt = performance.now();
   }
 
   function go() {
     endPageDots();
     const next = placeNow();
-    const change = changeOf(place, next);
+    const change = isPhone.current ? undefined : turnOf(place, next);
     lastBlog = next.blog ?? place.blog;
     if (change === 'dots') {
-      changeWithDots(next);
+      endTurn();
+      playPageDots(show);
     } else if (change) {
-      flushSync(() => (tile = tileOf(place, next)));
       turn(change, show);
     } else {
       show();
     }
   }
 
-  function changeWithDots(next: Place) {
-    // The page of a blog has no color, so on a phone its section loses its own, or gets it back.
-    const isOpening = Boolean(next.blog);
-    const hasBlog = isOpening || Boolean(place.blog);
-    const section = isPhone.current && hasBlog && (sectionAt(place) ?? sectionAt(next));
-
-    endTurn();
-    playPageDots(show);
-    if (section) playGrains(groundOf(section), isOpening);
+  function onclickcapture(event: MouseEvent) {
+    if (!isPhone.current || performance.now() - changedAt > DOUBLE_TAP) return;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   function onclick(event: MouseEvent) {
@@ -128,7 +120,7 @@
 </script>
 
 <svelte:head><title>{blog ? `${blog.name} | ${NAME}` : NAME}</title></svelte:head>
-<svelte:window onpopstate={go} onscrollendcapture={keepTop} {onclick} />
+<svelte:window onpopstate={go} onscrollendcapture={keepTop} {onclickcapture} {onclick} />
 
 <Nav part={place.part} />
 <main>
@@ -147,7 +139,7 @@
   {:else if blog}
     <Blog {blog} />
   {:else if isPhone.current}
-    <Pad open={place.item} {tile} />
+    <Pad open={place.item} />
   {:else}
     <Scratchpad open={place.item} {lastBlog} />
   {/if}

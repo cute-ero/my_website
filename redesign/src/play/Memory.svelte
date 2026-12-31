@@ -8,8 +8,6 @@
   import Screen from './Screen.svelte';
   import { SCHEDULER } from './words';
 
-  let { isHere }: { isHere: boolean } = $props();
-
   // Every tap is one drawing. The screen is the memory: a drawing takes as much of it as it needs, and
   // what does not fit waits at the top. Every third one is large.
   const LARGE_EVERY = 3;
@@ -29,7 +27,7 @@
   onMount(() => () => jobs.stop());
 </script>
 
-<Screen {isHere} name="PDF Scheduler" text={SCHEDULER}>
+<Screen name="PDF Scheduler" text={SCHEDULER}>
   <button onclick={press} aria-label="Add a drawing">
     <span class="row"><span>Memory</span><strong>{(jobs.used / 1000).toFixed(2)} of 1.5 GB</strong></span>
     <span class="line">

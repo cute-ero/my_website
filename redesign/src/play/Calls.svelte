@@ -6,8 +6,6 @@
   import Screen from './Screen.svelte';
   import { GATEWAY } from './words';
 
-  let { isHere }: { isHere: boolean } = $props();
-
   // Calls pour out of the finger for as long as it is down, and the gateway's own rules seat them.
   // After this many milliseconds the finger is here to stay, and may move without scrolling the page.
   const TO_STAY = 140;
@@ -131,7 +129,7 @@
   });
 </script>
 
-<Screen {isHere} name="LLM Gateway" text={GATEWAY}>
+<Screen name="LLM Gateway" text={GATEWAY}>
   <button
     bind:this={button}
     aria-label="Send calls"

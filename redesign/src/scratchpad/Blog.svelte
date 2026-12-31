@@ -56,4 +56,23 @@
   .date {
     font-size: var(--size-small);
   }
+
+  @media (width < 62rem), (height < 35rem) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+      width: auto;
+      max-width: 42rem;
+      padding: calc(var(--top) - 0.5rem) calc(var(--gutter) + 0.25rem) 1rem;
+    }
+
+    header {
+      position: static;
+      gap: 0.75rem;
+    }
+
+    .back {
+      position: static;
+    }
+  }
 </style>

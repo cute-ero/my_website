@@ -62,6 +62,22 @@
   --on-ink: var(--page);
 }
 
+/* The phone layout, on every screen the wide one does not fit on. Each file that has one asks the same
+   question as here. */
+@media (width < 62rem), (height < 35rem) {
+  :root {
+    --cell: 1rem;
+    --corner-lg: 1.75rem;
+    --gutter: max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    /* The name and the icons over every page. */
+    --top: 3.75rem;
+    /* Where words start, over the edges of the boxes, which are never wider than 48rem. */
+    --side: calc(max(var(--gutter), 50vw - 24rem) + 0.25rem);
+    /* The room of the floating links, on a page that does not scroll. */
+    --dock: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Dark mode: the pure black, white and greys of Breader. */
 :root[data-theme='dark'] {
   color-scheme: dark;

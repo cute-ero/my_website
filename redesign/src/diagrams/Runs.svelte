@@ -43,10 +43,12 @@
     background: var(--ink);
   }
 
-  button:hover {
-    color: var(--on-red);
-    background: var(--red);
-    border-color: var(--red);
+  @media (hover: hover) {
+    button:hover {
+      color: var(--on-red);
+      background: var(--red);
+      border-color: var(--red);
+    }
   }
 
   .says {

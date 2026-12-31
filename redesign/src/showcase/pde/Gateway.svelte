@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Runs from '../../diagrams/Runs.svelte';
+  import { Frames } from '../../lib/frames';
   import { CUT_BELOW, GROW_ABOVE } from './seats';
   import { DAYS, shareGone, shareLeft, Traffic, type Day, type Pool, type PoolName } from './traffic';
 
@@ -15,15 +16,13 @@
     { id: 'openai', name: 'OpenAI', y: 27 },
     { id: 'anthropic', name: 'Anthropic', y: 75 },
   ];
-  const [APP_EDGE, GATE_IN, GATE_OUT, PROVIDER_EDGE] = [13.6, 21.5, 76, 84];
-
-  // The longest step the sums take at once, however late a frame comes.
-  const LONGEST = 0.05;
+  const edges = { app: 13.6, gateIn: 21.5, gateOut: 76, provider: 84 };
 
   interface Dot {
     key: string;
-    x: number;
-    y: number;
+    // How far it is from the apps to the providers, and which row it is on.
+    along: number;
+    row: number;
   }
 
   let day = $state.raw<Day>();
@@ -32,8 +31,17 @@
   let isPlaying = $state(false);
   let lit = $state.raw<string[]>([]);
   let traffic: Traffic;
-  let frame = 0;
-  let last = 0;
+  const frames = new Frames(draw);
+
+  /** A place on the sheet, as styles. */
+  function at(along: number, row: number): string {
+    return `left: ${along}%; top: ${row}%`;
+  }
+
+  /** The two ends of a wire on one row. */
+  function ends(from: number, to: number, row: number) {
+    return { x1: from, y1: row, x2: to, y2: row };
+  }
 
   const isOpen = $derived(day?.hasGateway === false);
   const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,35 +51,37 @@
     if (isCalm.matches) return [];
     const toGateway = coming.map(({ call, share }) => ({
       key: `in${call.id}`,
-      x: APP_EDGE + (GATE_IN - APP_EDGE) * share,
-      y: APPS[call.app].y,
+      along: edges.app + (edges.gateIn - edges.app) * share,
+      row: APPS[call.app].y,
     }));
     const toProvider = pools.flatMap((pool) => {
       const { y } = PROVIDERS.find(({ id }) => id === pool.name)!;
       const going = pool.running.filter((call) => shareGone(call, now) < 1);
-      return going.map((call) => ({ key: `out${call.id}`, x: GATE_OUT + (PROVIDER_EDGE - GATE_OUT) * shareGone(call, now), y }));
+      return going.map((call) => ({
+        key: `out${call.id}`,
+        along: edges.gateOut + (edges.provider - edges.gateOut) * shareGone(call, now),
+        row: y,
+      }));
     });
     return [...toGateway, ...toProvider];
   }
 
-  function draw(now: number) {
-    traffic.step(Math.min(LONGEST, (now - last) / 1000));
-    last = now;
+  function draw(seconds: number): boolean {
+    traffic.step(seconds);
     pools = traffic.pools.map((pool) => ({ ...pool, waiting: [...pool.waiting], running: [...pool.running] }));
     dots = dotsOf(traffic);
     lit = traffic.pools.filter((pool) => traffic.isProviderLit(pool)).map((pool) => pool.name);
     if (traffic.isGatewayLit) lit = [...lit, 'gateway'];
     isPlaying = !traffic.isOver;
-    if (isPlaying) frame = requestAnimationFrame(draw);
+    return isPlaying;
   }
 
   function press(next: Day) {
     if (next === day && isPlaying) return;
-    cancelAnimationFrame(frame);
+    frames.stop();
     day = next;
     traffic = new Traffic(next);
-    last = performance.now();
-    frame = requestAnimationFrame(draw);
+    frames.start();
   }
 
   // The seats there are, and the ones a cut took away while their calls still run.
@@ -80,24 +90,24 @@
     return Array.from({ length: many }, (_, i) => ({ isTaken: i < running.length, isExtra: i >= seats }));
   }
 
-  onMount(() => () => cancelAnimationFrame(frame));
+  onMount(() => () => frames.stop());
 </script>
 
 <div class="gateway">
-  <div class="sheet">
+  <div class="sheet" style:--app="{edges.app}%" style:--in="{edges.gateIn}%" style:--out="{edges.gateOut}%" style:--provider="{edges.provider}%">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {#each APPS as { y } (y)}<line x1={APP_EDGE} y1={y} x2={GATE_IN} y2={y} />{/each}
-      {#each PROVIDERS as { y } (y)}<line x1={GATE_OUT} y1={y} x2={PROVIDER_EDGE} y2={y} />{/each}
+      {#each APPS as { y } (y)}<line {...ends(edges.app, edges.gateIn, y)} />{/each}
+      {#each PROVIDERS as { y } (y)}<line {...ends(edges.gateOut, edges.provider, y)} />{/each}
     </svg>
 
     {#each APPS as { name, about, y } (name)}
-      <p class="node" style:left="0" style:top="{y}%" style:width="{APP_EDGE}%"><strong>{name}</strong><span>{about}</span></p>
+      <p class="node app" style={at(0, y)}><strong>{name}</strong><span>{about}</span></p>
     {/each}
 
-    <section class={['gate', { open: isOpen, lit: lit.includes('gateway') && !isOpen }]} style:left="{GATE_IN}%" style:width="{GATE_OUT - GATE_IN}%">
+    <section class={['gate', { open: isOpen, lit: lit.includes('gateway') && !isOpen }]}>
       {#if !isOpen}
         {#each lanes as { id, y, pool } (id)}
-          <div class="pool" style:top="{y}%">
+          <div class="pool" style:--row="{y}%">
             <h3>Waiting <span>{pool.waiting.length}</span></h3>
             <h3>Seats <span>{pool.seats}</span></h3>
             <div class="line">{#each pool.waiting as call (call)}<b></b>{/each}</div>
@@ -110,7 +120,7 @@
     </section>
 
     {#each lanes as { id, name, y, pool } (id)}
-      <div class={['node', 'provider', { lit: lit.includes(id) }]} style:left="{PROVIDER_EDGE}%" style:top="{y}%" style:width="{100 - PROVIDER_EDGE}%">
+      <div class={['node', 'provider', { lit: lit.includes(id) }]} style={at(edges.provider, y)}>
         <strong>{name}</strong>
         <span>Limit left {Math.round(shareLeft(pool) * 100)}%</span>
         <div class="left">
@@ -122,7 +132,7 @@
       </div>
     {/each}
 
-    {#each dots as { key, x, y } (key)}<i class="dot" style:left="{x}%" style:top="{y}%"></i>{/each}
+    {#each dots as { key, along, row } (key)}<i class="dot" style={at(along, row)}></i>{/each}
   </div>
 
   <Runs runs={DAYS} pressed={isPlaying && day ? [day] : []} says={day?.says ?? ''} onpress={press} />
@@ -177,6 +187,10 @@
       box-shadow 160ms;
   }
 
+  .app {
+    width: var(--app);
+  }
+
   .node strong {
     font-weight: 600;
   }
@@ -187,6 +201,7 @@
 
   .provider {
     gap: 0.375rem;
+    width: calc(100% - var(--provider));
     height: 8rem;
   }
 
@@ -232,7 +247,7 @@
 
   .gate {
     position: absolute;
-    inset-block: 0;
+    inset: 0 calc(100% - var(--out)) 0 var(--in);
     background: var(--shade);
     border: var(--line) solid var(--ink);
     border-radius: 1.5rem;
@@ -251,6 +266,7 @@
 
   .pool {
     position: absolute;
+    top: var(--row);
     inset-inline: 1.75rem;
     display: grid;
     grid-template-columns: 1fr 1fr;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Board from '../diagrams/Board.svelte';
   import { splitLinks } from '../lib/links';
+  import { isPhone } from '../lib/phone';
   import type { Note } from '../lib/notes';
 
   let { note }: { note: Note } = $props();
@@ -22,7 +23,7 @@
       {/each}
     </p>
     {#if note.map?.afterParagraph === index}
-      <div class="map" role="img" aria-label={note.map.about}><Board plan={note.map.plan} /></div>
+      <div class="map" role="img" aria-label={note.map.about}><Board plan={isPhone.current ? note.map.phonePlan : note.map.plan} /></div>
     {/if}
   {/each}
 </div>
@@ -65,6 +66,26 @@
     height: 26rem;
     padding-inline: 4.375rem;
     margin-block: 0.5rem;
+  }
+
+  @media (width < 62rem), (height < 35rem) {
+    .body {
+      font-size: var(--size-read);
+      line-height: 1.6;
+    }
+
+    /* The boxes stand on the sheet itself. */
+    .map {
+      height: auto;
+      padding-inline: 0;
+    }
+  }
+
+  /* A diagram has no room on the smallest screens, so there it scrolls sideways. */
+  @media (max-width: 19.9rem) {
+    .map {
+      overflow-x: auto;
+    }
   }
 
   /* As wide as the text. A square video has black beside it, like its own ground. */

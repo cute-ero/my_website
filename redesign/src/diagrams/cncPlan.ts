@@ -1,4 +1,4 @@
-import type { Plan } from './plans';
+import type { Plan } from './plans.ts';
 
 // The grid: what is on the sheet, what reads it, who looks at the problems, who decides.
 const [SHEET, FIRST, MIDDLE, THIRD, LAST] = [0, 18, 42, 66, 90];

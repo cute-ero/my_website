@@ -24,4 +24,13 @@
   a:focus-visible {
     color: var(--ink);
   }
+
+  @media (width < 62rem), (height < 35rem) {
+    a {
+      display: block;
+      width: fit-content;
+      padding: 0.75rem 1rem 0.75rem 0;
+      margin-block: -0.25rem -0.5rem;
+    }
+  }
 </style>

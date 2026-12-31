@@ -15,6 +15,7 @@
   }
 </script>
 
+<!-- What is pressed opens in the middle. Phones have a home of their own (src/drum/). -->
 <div class="home">
   <Names title="Experience" rows={EXPERIENCE.map(rowOf)} gap="2.125rem" />
   <Summary {item} />

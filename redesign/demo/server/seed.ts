@@ -45,14 +45,12 @@ function open(): Promise<IDBDatabase> {
   });
 }
 
-function write(db: IDBDatabase, entries: Record<string, unknown>): Promise<void> {
+function write(db: IDBDatabase, fill: (store: IDBObjectStore) => void): Promise<void> {
   return new Promise((done, failed) => {
     const change = db.transaction('kv', 'readwrite');
-    const store = change.objectStore('kv');
-    store.clear();
-    for (const [key, value] of Object.entries(entries)) store.put(value, key);
+    fill(change.objectStore('kv'));
     change.oncomplete = () => done();
-    change.onerror = () => failed(change.error);
+    change.onabort = () => failed(change.error);
   });
 }
 
@@ -80,15 +78,20 @@ export async function seed() {
   forget();
   keepMark(ALICE, TEA_PARTY);
   const cover = await fetch(COVER).then((answer) => answer.blob());
-  const db = await open();
-  await write(db, {
+  const library = {
     records: shelf(Date.now()),
     reads: { [ALICE]: { ...TEA_PARTY, lastOpened: Date.now(), mark: TEA_PARTY } },
     edits: { [ALICE]: { ai: true } },
     libraryKey: LIBRARY_KEY,
     sync: syncState(),
-    [`cover:${BLACK_JACK}`]: cover,
+  };
+  const db = await open();
+  await write(db, (store) => {
+    store.clear();
+    for (const [key, value] of Object.entries(library)) store.put(value, key);
   });
+  // A private window of Safari cannot keep a picture. Everything else works without this one.
+  await write(db, (store) => store.put(cover, `cover:${BLACK_JACK}`)).catch(() => {});
   db.close();
   for (const [key, value] of Object.entries(PREFS)) localStorage.setItem(key, JSON.stringify(value));
   localStorage.setItem(SEEDED, VERSION);

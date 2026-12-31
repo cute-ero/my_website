@@ -48,3 +48,17 @@
     translate: -50% 0;
   }
 }
+
+/* On a phone the icons stand at the edge of the screen, where a name has no room. Only the news that
+   something was copied is told. */
+@media (width < 62rem), (height < 35rem) {
+  .named:not(.told)::after {
+    content: none;
+  }
+
+  /* It starts at its icon and goes to the right, or the edge of a small screen would cut it. */
+  .named.told::after {
+    left: 0;
+    translate: 0;
+  }
+}

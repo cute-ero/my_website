@@ -13,12 +13,12 @@ test('every page turns into every other one', () => {
   assert.equal(between('/scratchpad#heisenbug', '/#showcase'), 'scratchpad showcase');
 });
 
-test('a blog has a turn of its own, from anywhere', () => {
-  assert.equal(between('/scratchpad', '/scratchpad/one'), 'blog');
-  assert.equal(between('/scratchpad/one', '/scratchpad#heisenbug'), 'blog');
-  assert.equal(between('/scratchpad/one', '/scratchpad/two'), 'blog');
-  assert.equal(between('/#home', '/scratchpad/one'), 'blog');
-  assert.equal(between('/scratchpad/one', '/#showcase'), 'blog');
+test('a blog opens and closes with dots, from anywhere', () => {
+  assert.equal(between('/scratchpad', '/scratchpad/one'), 'dots');
+  assert.equal(between('/scratchpad/one', '/scratchpad#heisenbug'), 'dots');
+  assert.equal(between('/scratchpad/one', '/scratchpad/two'), 'dots');
+  assert.equal(between('/#home', '/scratchpad/one'), 'dots');
+  assert.equal(between('/scratchpad/one', '/#showcase'), 'dots');
 });
 
 test('nothing turns while the page stays the same', () => {

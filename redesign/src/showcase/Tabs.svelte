@@ -35,8 +35,13 @@
     transition: color var(--hover);
   }
 
-  button:hover,
   button[aria-selected='true'] {
     color: var(--red-text);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      color: var(--red-text);
+    }
   }
 </style>

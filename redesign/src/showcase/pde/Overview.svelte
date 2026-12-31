@@ -1,13 +1,11 @@
 <script lang="ts">
-  import { INTRO, SCHEDULER, WELGA } from './feats';
+  import { SCHEDULER, WELGA } from '../../play/words';
   import Memory from './Memory.svelte';
   import Welga from './Welga.svelte';
   import Words from './Words.svelte';
 </script>
 
 <div class="overview">
-  <section class="intro"><Words text={INTRO} /></section>
-
   <section>
     <h2 class="heading">Welga</h2>
     <Words text={WELGA} />
@@ -24,7 +22,7 @@
 <style>
   .overview {
     display: grid;
-    grid-template-columns: 0.72fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 1rem 3.25rem;
     min-height: 0;
@@ -39,21 +37,16 @@
     min-height: 0;
   }
 
-  .intro {
-    display: block;
-  }
-
   section > :global(footer) {
     padding-left: 0;
   }
 
-  .intro > :global(p) {
+  section > :global(p) {
     font-size: var(--size-text);
-    line-height: 1.65;
+    text-wrap: balance;
   }
 
   h2 {
-    font-size: var(--size-text);
-    font-weight: 600;
+    font-size: var(--size-lead);
   }
 </style>

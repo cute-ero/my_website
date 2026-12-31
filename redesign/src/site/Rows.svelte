@@ -38,7 +38,8 @@
     line-height: 1.4;
   }
 
-  /* Under the pointer the row lies on a slightly lighter surface, and its words lean in a little. */
+  /* The row that is open or under the pointer lies on a slightly lighter surface, and under the pointer
+     its words lean in a little. */
   a::before {
     position: absolute;
     z-index: -1;
@@ -51,7 +52,7 @@
     content: '';
   }
 
-  a:is(:hover, :focus-visible)::before {
+  a:is([aria-current], :active, :focus-visible)::before {
     opacity: 1;
   }
 
@@ -61,8 +62,19 @@
     transition: translate var(--hover);
   }
 
-  a:is(:hover, :focus-visible) > * {
+  a:focus-visible > :not(small) {
     translate: 0.25rem;
+  }
+
+  /* A finger does not point, and the row it pressed last would stay lit. */
+  @media (hover: hover) {
+    a:hover::before {
+      opacity: 1;
+    }
+
+    a:hover > :not(small) {
+      translate: 0.25rem;
+    }
   }
 
   strong {
@@ -86,10 +98,6 @@
     color: var(--quiet);
     font-size: var(--size-small);
     white-space: nowrap;
-  }
-
-  a:is(:hover, :focus-visible) > small {
-    translate: none;
   }
 
   /* Red is for the row that is open, never for hover. */

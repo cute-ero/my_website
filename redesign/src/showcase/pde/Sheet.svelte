@@ -145,4 +145,28 @@
   .bad strong {
     color: var(--red-text);
   }
+
+  @media (width < 62rem), (height < 35rem) {
+    .page {
+      grid-template: 11rem / 8.25rem minmax(0, 1fr);
+      gap: 1rem;
+      width: auto;
+      padding: 0.75rem 1rem;
+    }
+
+    ul {
+      align-content: center;
+      gap: 0.625rem;
+    }
+
+    /* What was checked and how it went, and under both what was read. */
+    li {
+      grid-template-columns: 1fr auto;
+      min-height: 2.6em;
+    }
+
+    li span:nth-child(2) {
+      grid-area: 2 / 1 / auto / -1;
+    }
+  }
 </style>

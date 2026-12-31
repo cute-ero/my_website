@@ -1,6 +1,6 @@
 # Redesign
 
-The new personal site: Svelte 5, Vite, plain CSS, desktop only. `npm run dev` opens it on
+The new personal site: Svelte 5, Vite, plain CSS, with a layout of its own for phones. `npm run dev` opens it on
 http://localhost:5180. The live site in `../frontend` stays as it is until this one replaces it.
 
 ## Look
@@ -19,7 +19,7 @@ http://localhost:5180. The live site in `../frontend` stays as it is until this 
 - No headline or intro line on home.
 - Nothing moves by itself before a click. In the boxes hover is a barely lighter surface
   (`--shade-hover`), and a row's words lean in by 0.25rem. Red on hover is only for the nav bar: in the
-  boxes red means the row that is open.
+  boxes red means the row that is open, which also keeps the lighter surface of a hover.
 - One big movement between pages, always 0.64 seconds long, with a soft start and a long soft landing.
   Faster ones, and ones that rush off, felt instant. Home and the showcase: the middle box grows into
   the window on screen, the sides slide away and the blocks unfold from behind it, and color is only
@@ -47,20 +47,65 @@ http://localhost:5180. The live site in `../frontend` stays as it is until this 
 
 | Address | What |
 |---|---|
-| `#home` | One screen that never scrolls: experience left, projects right, About Me, Quick Links and contact icons in the middle. A 10-second glance. |
+| `#home` | One screen that never scrolls: experience left, projects right, About Me, Quick Links and contact icons in the middle. The icons go when a job or project is open. A 10-second glance. |
 | `#home/breader` | The same, with the middle about Breader. Works for every job and project. |
-| `#showcase` | One window for each thing to show, all the same size. One push of the wheel, one swipe or one key glides to the next in 0.9 seconds, however small it is (`src/lib/pushes.ts`, `src/showcase/glide.ts`). Breader is first, over five color blocks, with two tabs: `Desktop` is the app itself, `Mobile & Infra` is the app on a phone beside the map of what runs it. `#showcase/pde` is the second, the work at PDE, with three tabs: `Overview`, `Harness & CNC` and `LLM Gateway`. The overview has a few words, then only what has no tab of its own: Welga and the PDF scheduler, both to play with. |
-| `/scratchpad` | Everything on it, on one screen that never scrolls. Every list shows its newest five, scrolls inside its box and has a color of its own: gold, ink or red. The boxes lie close together with seams that do not line up, like the blocks in the showcase. The open note stands on the color of the list it came from: its words change with dots, and the old color breaks into dots too (`src/lib/halftone.ts`), starting at the click. The fewer words a note has, the bigger they are. |
+| `#showcase` | One window for each thing to show, all the same size. One push of the wheel, one swipe or one key glides to the next in 0.9 seconds, however small it is (`src/lib/pushes.ts`, `src/showcase/glide.ts`). Breader is first, over five color blocks, with its tabs at the top right, an arrow (`Try it!`) to its book until the app is pressed, and `Open Breader` half on the lower edge of the window. The tabs: `Desktop` is the app itself, `Mobile & Infra` is the app on a phone beside the map of what runs it. `#showcase/pde` is the second, the work at PDE, with three tabs: `Overview`, `Harness & CNC` and `LLM Gateway`. The overview has only what has no tab of its own, in two equal columns: Welga and the PDF scheduler, both to play with, each under one short thought. It is the phone's (`src/play/words.ts`), so both say the same. |
+| `/scratchpad` | Everything on it, on one screen that never scrolls. Every list shows its newest five, scrolls inside its box and has a color of its own. The newest blog is bigger than the rest, as on phones, and its name has room for two lines (about 110 letters). The boxes lie close together with seams that do not line up, like the blocks in the showcase. Blogs and Links are ink, which is white in dark mode, Mildly Interesting is gold and Random Ideas red, as on phones (`src/scratchpad/grounds.ts`). Links stand under Random Ideas, so the two ink boxes do not touch. The open note stands on the color of the list it came from: its words change with dots, and the old color breaks into dots too (`src/lib/halftone.ts`), starting at the click. The fewer words a note has, the bigger they are. |
 | `/scratchpad#heisenbug` | The same, with that note open. |
 | `/scratchpad/<blog>` | One blog alone on its page with only the nav, so its link can be sent to anyone. It is as wide as the nav: its name stays on the left while the text scrolls. Over the name stands `< back`, which leads to where the reader came from, or to the scratchpad. The addresses are the live site's, so old links go on working. |
 
 The nav always stays on top. The word of the open page is red. In its middle are two buttons: dark or
 light, and sound. There is no experience or contact
-page: jobs open on home, and email, GitHub, LinkedIn and the resume are icons in the middle box on home. The mail icon copies the address.
+page: jobs open on home, and email, GitHub, LinkedIn and the resume are icons under About Me on home. The mail icon copies the address.
 
 Four projects for now: Breader, Jello, PariBelle Ecosystem and Dodo. On home each has a
 GitHub button, and a Live button only when it has a live site. Only Breader is in the showcase.
 System diagrams belong on the showcase page, not on home.
+
+## Phones
+
+Every screen under 62rem wide or 35rem high has the phone layout (`src/lib/phone.ts`, and the same question in
+every stylesheet, which a test checks). It holds from 240px up. Letters keep their usual size and the links float at
+the bottom. Where a page scrolls, the name and icons scroll away with it.
+
+- Every part has a phone page of its own, and `App.svelte` picks it: `src/drum/` is home, `src/play/` the showcase
+  and `src/pad/` the scratchpad. Only the page of a blog is the same one on both.
+- Home and the scratchpad are one screen each. Only a list or a text too long for it scrolls, inside itself.
+- Home is `Drum`, a wheel of names under one fact at a time, with back and next at the right thumb. They go
+  round: next on the last fact is the first. A finger may turn the wheel, but only a tap changes the words, and a
+  tap on the picked name brings it back to the middle. What was not picked is in `parked/phone/`. The sources are
+  in `docs/phone-research.md`.
+- Every name has the same places for the same things, and nothing moves when another one comes: heading, words, count,
+  then on the left the role and dates of a job or the buttons of a project, and on the right back and next, or the
+  icons in About Me. A new thing gets a place in all of them, or none. Icons are the ones of the wide site.
+- The longest fact has to fit at 240 by 560, and everything a finger presses there is 48px.
+- The scratchpad is four tiles. A tile grows into the whole screen with its list, and a note opens in there with
+  dots. `/scratchpad#blogs` is a section, which the wide site shows as the normal scratchpad.
+- The showcase is nothing like the wide one, on purpose. Small windows over color blocks, boxes and cards were
+  all rejected: do not bring a desktop idea here. It is `src/play/`: every thing is as big as the screen, from
+  edge to edge, one swipe leads to the next, and a finger plays with it.
+- Breader comes first and always has the full height of the screen, never less. First its name stands over
+  it, and the first swipe slides the app over that. A press in the app does the same.
+- After it: Welga (a swipe pulls the drawing apart), the PDF scheduler (a tap is a drawing, and the screen is
+  the memory), the steel check (a slide lays the drawing over the machine's file, and a glass shows the hole
+  that is off) and the LLM gateway (calls pour out of a held finger). They run on the same rules as the wide ones.
+- There is no infra on phones: turning servers on and off felt pointless there. It stays on the wide showcase.
+- Every screen has to make sense to someone who knows nothing about steel or AI: no "CNC", no bare "Fail".
+- What a finger does is seen on the very next frame, where the finger is (`src/play/crowd.ts`, drawn on a canvas
+  by `Calls.svelte`). Never wait to find out if it is a hold. A finger that rests may wander without scrolling.
+- `src/play/pull.svelte.ts` is anything a finger pulls sideways: Welga and the steel check share it.
+- An arrow with one word says what a finger can do, until it was done once (`src/play/Hint.svelte`).
+- The links go away on the way down and come back on the way up, and are never there with Breader's own bar
+  (`src/lib/away.ts`).
+- The turns of a phone are in `src/pad/pad.css`, and `src/pad/places.ts` says which one plays. They take 0.64 seconds
+  too. No part goes up on its way out, as it would cross the name.
+- Never move the page while a finger may be on it. Safari says `resize` before the first `scroll` of a swipe, so
+  `Play.svelte` waits before it puts a page right.
+- Safari cannot animate a mask over the whole screen in time, and a canvas taller than the screen stops it for half
+  a second. Draw such dots on a canvas of the size of the screen (`src/pad/grains.ts`).
+- Safari keeps some animations of the last turn, and the next one would skip them. `src/lib/turn.ts` starts them again.
+- Check changes in Safari on an iPhone (the simulator is enough). Its bar changes the height of the
+  screen, which no other browser here does, and it shows the page behind the clock.
 
 ## Code
 
@@ -107,6 +152,8 @@ System diagrams belong on the showcase page, not on home.
   Skipped for people who ask for less motion.
 - `src/showcase/`: `Showcase.svelte` lists the windows, one file each, and `Window.svelte` is the frame
   and blocks they share. A new window is a new file and one more line in that list.
+  The page rests on marks that stand still, not on the windows, or Safari jumps back to the last window
+  after a glide.
 - `src/site/ThemeToggle.svelte`: Breader's sun and moon, with the same shapes and timing. The page
   changes at the moment the picture starts to turn.
 - `src/site/Sound.svelte`: one hour of lofi on loop, loaded at the first press, playing on across
@@ -123,6 +170,7 @@ System diagrams belong on the showcase page, not on home.
 - `src/turn.css` and `src/lib/turn.ts`: how a page turns into another, made with view transitions. What a
   turn starts has to end with it, or it colors the next one. The Breader app starts after the first turn,
   not in it, as it would make it stutter. Every page keeps its scroll place in the history (`App.svelte`).
+  A new one starts at its top, and the showcase on the window of its address.
   A click ends it early, and it is skipped for people who ask for less motion.
 - `src/lib/`: the content (`content.ts`, `glance.ts`, `notes.ts`) and the addresses
   (`place.ts`).

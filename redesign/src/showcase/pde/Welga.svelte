@@ -4,17 +4,15 @@
   import { PARTS, placeAlone } from './page';
 
   const SPLIT = { name: 'Split' };
-  const SCAN = { name: 'Scan' };
 
   // First every part is found, one after the other, and then each gets a place of its own.
   const EACH = 110;
   const UNTIL_APART = EACH * PARTS.length + 450;
 
   let step = $state<'crowded' | 'found' | 'apart'>('crowded');
-  let isScan = $state(false);
   let timer = 0;
 
-  const pressed = $derived([...(step === 'crowded' ? [] : [SPLIT]), ...(isScan ? [SCAN] : [])]);
+  const pressed = $derived(step === 'crowded' ? [] : [SPLIT]);
 
   function split() {
     clearTimeout(timer);
@@ -26,22 +24,17 @@
     timer = window.setTimeout(() => (step = 'apart'), UNTIL_APART);
   }
 
-  function press(run: { name: string }) {
-    if (run === SCAN) isScan = !isScan;
-    else split();
-  }
-
   onMount(() => () => clearTimeout(timer));
 </script>
 
-<div class={['page', step, { scan: isScan }]}>
+<div class={['page', step]}>
   {#each PARTS as { name, size, lines, holes, place }, i (name)}
     {@render part(name, size, lines, holes, step === 'apart' ? placeAlone(i) : place, i)}
   {/each}
   <div class="title"><u></u><u></u><u></u></div>
 </div>
 
-<Runs runs={[SPLIT, SCAN]} {pressed} onpress={press} />
+<Runs runs={[SPLIT]} {pressed} onpress={split} />
 
 {#snippet part(name: string, size: [number, number], lines: string, holes: [number, number][], { left, top, width, height }: ReturnType<typeof placeAlone>, i: number)}
   <div class="part" role="img" aria-label={name} style:left="{left}%" style:top="{top}%" style:width="{width}%" style:height="{height}%" style:--wait="{step === 'found' ? i * EACH : 0}ms">
@@ -59,9 +52,7 @@
     border: var(--line) solid var(--ink);
     border-radius: 0.75rem;
     corner-shape: squircle;
-    transition:
-      rotate 400ms ease-out,
-      border-color 300ms;
+    transition: border-color 300ms;
   }
 
   .part {
@@ -132,16 +123,6 @@
 
   .apart .title {
     opacity: 0;
-  }
-
-  /* A page that went through a scanner: a little crooked, and only a picture. */
-  .scan:not(.apart) {
-    rotate: -2deg;
-  }
-
-  .scan svg {
-    stroke: var(--quiet);
-    stroke-dasharray: 2 1.5;
   }
 
   @media (prefers-reduced-motion: reduce) {

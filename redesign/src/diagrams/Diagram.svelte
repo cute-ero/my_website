@@ -69,7 +69,8 @@
 
   function start(key: string, steps: Step[], pace: Pace) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const size = { width: sheet.clientWidth / rem, height: sheet.clientHeight / rem };
+    const [across, down] = [sheet.clientWidth / rem, sheet.clientHeight / rem];
+    const size = plan.turned ? { width: down, height: across } : { width: across, height: down };
     const timed = timesOf(plan, steps, pace, size);
     trips = [...trips.filter((trip) => trip.key !== key), { key, timed, started: performance.now() }];
     if (!frame) frame = requestAnimationFrame(draw);
@@ -89,6 +90,7 @@
     const isRunning = trips.some((trip) => trip.key === RUN);
     if (next === run && isRunning && !next.off) return;
     step = undefined;
+    pointed = undefined;
     if (next === run) {
       trips = trips.filter((trip) => trip.key !== RUN);
       run = undefined;

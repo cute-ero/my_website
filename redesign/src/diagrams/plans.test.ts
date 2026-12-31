@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pathOf, type Ask } from './asks.ts';
-import { BREADER_MAP, BREADER_PLAN } from './breaderPlan.ts';
+import { BREADER_MAP, BREADER_PHONE_PLAN, BREADER_PLAN } from './breaderPlan.ts';
 import { CNC_PLAN } from './cncPlan.ts';
-import { isOn, lineOf, meets, pointOn, stopsOf, type Line, type Plan } from './plans.ts';
+import { isOn, lineOf, meets, pointOn, stopsOf, TURNED_HEIGHT, type Line, type Plan } from './plans.ts';
 
 // Everything that travels runs on a wire that is drawn, all the way.
 function isWired(plan: Plan, way: string): boolean {
@@ -19,6 +19,8 @@ const PLANS = [
   { plan: BREADER_PLAN, room: 44 },
   { plan: BREADER_MAP, room: 44 },
   { plan: CNC_PLAN, room: 38 },
+  // Two lines on a phone.
+  { plan: BREADER_PHONE_PLAN, room: 60 },
 ];
 
 test('things only travel on wires, between nodes that exist', () => {
@@ -56,7 +58,32 @@ test('no two wires cross or share a stretch', () => {
   }
 });
 
-test('what is said fits on one line under the diagram', () => {
+test('on a phone no box touches another, and all are on the sheet', () => {
+  for (const plan of [BREADER_PHONE_PLAN]) {
+    const { wide, long } = plan.turned!;
+    const tall = (TURNED_HEIGHT / long) * 100;
+    const nodes = plan.nodes.filter((node) => !node.isElsewhere);
+    for (const [i, one] of nodes.entries()) {
+      const [first, last] = [one.rows[0], one.rows.at(-1)!];
+      assert.ok(first - wide / 2 >= 0 && last + wide / 2 <= 100, one.id);
+      assert.ok(one.x - tall / 2 >= -0.1 && one.x + tall / 2 <= 100.1, one.id);
+      for (const other of nodes.slice(i + 1)) {
+        const isBeside = first - other.rows.at(-1)! >= wide || other.rows[0] - last >= wide;
+        const isUnder = Math.abs(one.x - other.x) >= tall;
+        assert.ok(isBeside || isUnder, `${one.id} and ${other.id}`);
+      }
+    }
+  }
+});
+
+test('the phone has every box and every run the wide map has', () => {
+  for (const [phone, wide] of [[BREADER_PHONE_PLAN, BREADER_PLAN]]) {
+    assert.deepEqual(phone.nodes.map((node) => node.id), wide.nodes.map((node) => node.id));
+    assert.equal(phone.runs, wide.runs);
+  }
+});
+
+test('what is said fits under the diagram', () => {
   for (const { plan, room } of PLANS) {
     const said = [...plan.runs.map((run) => run.says), ...plan.nodes.map((node) => node.tells ?? '')];
     for (const words of said) assert.ok(words.length <= room, words);

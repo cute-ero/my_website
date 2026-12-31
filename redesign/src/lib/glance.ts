@@ -31,6 +31,9 @@ export interface Row {
   wasOpen?: boolean;
 }
 
+// So many rows of a list show at first.
+export const SHOWN = 5;
+
 export const ABOUT_ME = [
   'Software Engineer (*Applied AI\u00a0&\u00a0ML, Backend & Distributed Systems*)',
   '2026 CS graduate, based in *Jaipur, India*',

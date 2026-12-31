@@ -20,7 +20,7 @@
   let page: HTMLElement | undefined;
   let canvas: HTMLCanvasElement;
 
-  // The link that was pressed last, and where, so the change can start there.
+  // The link or button that was pressed last, and where, so the change can start there.
   let pressed: Element | undefined;
   let press = { x: 0, y: 0 };
   let before: Scene | undefined;
@@ -29,7 +29,13 @@
 
   // The link that was pressed waits until its dots have landed. Every other one takes over at once.
   function onclick(event: MouseEvent) {
-    const link = (event.target as Element).closest('a:not([target])');
+    // The second click of a double click lands on the new words, where nobody meant to press anything.
+    if (isPlaying && event.detail > 1 && box.contains(event.target as Element)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    const link = (event.target as Element).closest('a:not([target]), button');
     if (!link) return;
     if (isPlaying && link === pressed) {
       event.preventDefault();
@@ -94,15 +100,16 @@
     opacity: 0;
   }
 
+  /* Only there while it plays, or it would make the page longer. */
   canvas {
+    display: none;
     position: absolute;
     border-radius: inherit;
     corner-shape: inherit;
     pointer-events: none;
-    visibility: hidden;
   }
 
   canvas.isPlaying {
-    visibility: visible;
+    display: block;
   }
 </style>

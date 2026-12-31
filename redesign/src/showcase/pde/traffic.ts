@@ -24,7 +24,7 @@ export const TO_PROVIDER = 1;
 const UNTIL_ANSWER = TO_PROVIDER + 0.3;
 const UNTIL_DONE = UNTIL_ANSWER + 1.2;
 
-const TICK = 1 / 60;
+export const TICK = 1 / 60;
 
 // How long a box stays lit after a call reached it.
 const LIGHT = 0.4;
@@ -54,7 +54,7 @@ export interface Pool {
   refused: number;
 }
 
-const newPool = (name: PoolName): Pool => ({
+export const newPool = (name: PoolName): Pool => ({
   name,
   seats: START_SEATS,
   cutAt: -Infinity,
@@ -67,6 +67,40 @@ const newPool = (name: PoolName): Pool => ({
 
 /** The share of its limit a provider has left. */
 export const shareLeft = (pool: Pool) => Math.max(0, pool.left / LIMIT);
+
+/** One tick of a pool: its limit comes back a little, answers come in, and free seats are taken. */
+export function tickPool(pool: Pool, now: number, hasGateway = true) {
+  pool.left = Math.min(LIMIT, pool.left + BACK_PER_SECOND * TICK);
+  hear(pool, now, hasGateway);
+  seat(pool, now, hasGateway);
+}
+
+// The answers that came in, and the seats given back.
+function hear(pool: Pool, now: number, hasGateway: boolean) {
+  for (const call of pool.running) {
+    if (call.isAnswered || now - call.since < UNTIL_ANSWER) continue;
+    call.isAnswered = true;
+    if (!hasGateway) continue;
+    const areAllTaken = pool.running.length >= pool.seats;
+    const seats = seatsAfter(pool.seats, shareLeft(pool), areAllTaken, now - pool.cutAt);
+    if (seats < pool.seats) pool.cutAt = now;
+    pool.seats = seats;
+  }
+  const isOver = (call: Running) => now - call.since >= UNTIL_DONE;
+  const over = pool.running.filter(isOver);
+  pool.refused += over.filter((call) => call.isRefused).length;
+  pool.done += over.filter((call) => !call.isRefused).length;
+  pool.running = pool.running.filter((call) => !isOver(call));
+}
+
+function seat(pool: Pool, now: number, hasGateway: boolean) {
+  while (pool.waiting.length > 0) {
+    if (hasGateway && pool.running.length >= pool.seats) return;
+    const isRefused = pool.left < 1;
+    if (!isRefused) pool.left -= 1;
+    pool.running.push({ id: pool.waiting.shift()!, since: now, isAnswered: false, isRefused });
+  }
+}
 
 /** Calls to one pool, spread evenly over some seconds and over the apps. */
 function callsTo(pool: PoolName, count: number, seconds: number, apps: number[]): Omit<Call, 'id'>[] {
@@ -145,40 +179,11 @@ export class Traffic {
     const before = this.now;
     this.now += TICK;
     for (const pool of this.pools) {
-      pool.left = Math.min(LIMIT, pool.left + BACK_PER_SECOND * TICK);
       for (const { id, at } of this.day.calls.filter((call) => call.pool === pool.name)) {
         const arrives = at + TO_GATEWAY;
         if (arrives > before && arrives <= this.now) pool.waiting.push(id);
       }
-      this.hear(pool);
-      this.seat(pool);
-    }
-  }
-
-  // The answers that came in, and the seats given back.
-  private hear(pool: Pool) {
-    for (const call of pool.running) {
-      if (call.isAnswered || this.now - call.since < UNTIL_ANSWER) continue;
-      call.isAnswered = true;
-      if (!this.day.hasGateway) continue;
-      const areAllTaken = pool.running.length >= pool.seats;
-      const seats = seatsAfter(pool.seats, shareLeft(pool), areAllTaken, this.now - pool.cutAt);
-      if (seats < pool.seats) pool.cutAt = this.now;
-      pool.seats = seats;
-    }
-    const isOver = (call: Running) => this.now - call.since >= UNTIL_DONE;
-    const over = pool.running.filter(isOver);
-    pool.refused += over.filter((call) => call.isRefused).length;
-    pool.done += over.filter((call) => !call.isRefused).length;
-    pool.running = pool.running.filter((call) => !isOver(call));
-  }
-
-  private seat(pool: Pool) {
-    while (pool.waiting.length > 0) {
-      if (this.day.hasGateway && pool.running.length >= pool.seats) return;
-      const isRefused = pool.left < 1;
-      if (!isRefused) pool.left -= 1;
-      pool.running.push({ id: pool.waiting.shift()!, since: this.now, isAnswered: false, isRefused });
+      tickPool(pool, this.now, this.day.hasGateway);
     }
   }
 }

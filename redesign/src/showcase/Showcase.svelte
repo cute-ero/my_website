@@ -20,9 +20,9 @@
 
   let film: HTMLElement;
 
+  // Told by how far the page is scrolled, as in a glide the windows are still seen on their way.
   function look() {
-    const long = document.documentElement.scrollHeight / WINDOWS.length;
-    here = Math.round(scrollY / long);
+    here = Math.round(scrollY / innerHeight);
   }
 
   function show(index: number) {
@@ -54,13 +54,17 @@
   onMount(() => {
     document.getElementById(`showcase/${open}`)?.scrollIntoView({ behavior: 'instant' });
     look();
-    return followPushes(window, step);
   });
+
+  $effect(() => followPushes(window, step));
 </script>
 
 <svelte:window onscroll={look} {onkeydown} />
 
 <div class="room">
+  <!-- Where the page rests. The windows cannot say it: in a glide Safari would hold on to the one it still
+       sees, and go back to it at the next press. -->
+  {#each WINDOWS as { id }, i (id)}<i style:top="{i * 100}vh"></i>{/each}
   <div class="film" bind:this={film}>
     {#each WINDOWS as { id, Window }, i (id)}
       <div {id} class={['stop', { here: i === here }]}><Window /></div>
@@ -77,7 +81,16 @@
 
   /* What glides may not make the page longer. */
   .room {
+    position: relative;
     overflow-y: clip;
+  }
+
+  i {
+    position: absolute;
+    inset-inline: 0;
+    height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   /* Its picture is ready before the first push, so that starts at once. */
@@ -90,7 +103,5 @@
     place-items: center;
     min-height: 100vh;
     padding-top: var(--cell);
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 </style>

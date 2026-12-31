@@ -1,4 +1,4 @@
-import type { Plan } from './plans';
+import { turnedPlan, type Plan } from './plans.ts';
 
 // The grid: the phone, what Cloudflare does, the servers, what each one keeps by it, the database.
 const COLUMNS = [0, 18, 42, 66, 90];
@@ -101,4 +101,30 @@ export const BREADER_MAP: Plan = {
     return { ...node, x };
   }),
   runs: [],
+};
+
+// The same map for a phone, from the top down. The readers stand on it here too, as the app has a tab
+// of its own. Three columns: Oregon, the ThinkPad, and what takes over from it.
+const [LEFT, CENTER, RIGHT] = [15.5, 50, 84.5];
+const [FILES, APP, NEAR, SPARE, WATCH, HOME, BY_HOME, WRITES] = [4.5, 17.5, 30.5, 43.5, 56.5, 69.5, 82.5, 95.5];
+
+export const BREADER_PHONE_PLAN: Plan = {
+  ...turnedPlan(BREADER_PLAN, { wide: 31, long: 39 }, {
+    // It may break before the dot.
+    site: { name: 'breader\u200b.site', x: FILES, rows: [LEFT] },
+    r2: { x: FILES, rows: [RIGHT], about: 'Files' },
+    app: { ...READERS, x: APP, rows: [LEFT, CENTER, RIGHT] },
+    gcp: { x: NEAR, rows: [LEFT] },
+    cdn: { x: NEAR, rows: [CENTER], about: 'Covers' },
+    azure: { x: NEAR, rows: [RIGHT] },
+    modal: { x: SPARE, rows: [RIGHT], isPassedBy: true },
+    watcher: { x: WATCH, rows: [RIGHT] },
+    home: { x: HOME, rows: [CENTER, RIGHT] },
+    gcpDb: { x: BY_HOME, rows: [LEFT] },
+    homeDb: { x: BY_HOME, rows: [CENTER] },
+    manga: { x: BY_HOME, rows: [RIGHT] },
+    supabase: { x: WRITES, rows: [LEFT, CENTER] },
+  }),
+  // Modal stands on the way from the watcher to Azure, so it needs no wire of its own.
+  wires: BREADER_PLAN.wires.filter((wire) => !wire.includes('modal')),
 };

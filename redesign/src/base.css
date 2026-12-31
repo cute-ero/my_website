@@ -12,37 +12,56 @@ html {
   overflow-y: scroll;
 }
 
-/* The bar of everything that scrolls: a thin pill, with no arrows and nothing behind it. */
-::-webkit-scrollbar {
-  width: 0.5rem;
-  height: 0.5rem;
+/* On a phone the letters have their usual size, and the page is as long as it needs to be. */
+@media (width < 62rem), (height < 35rem) {
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    /* The showcase puts itself right when the screen changes its height (src/play), and the browser would
+       do it once more. */
+    overflow-anchor: none;
+  }
+
+  /* Room under the last box for the floating links. */
+  main {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
 }
 
-::-webkit-scrollbar-button,
-::-webkit-scrollbar-corner {
-  display: none;
-}
+/* The bar of everything that scrolls: a thin pill, with no arrows and nothing behind it. A touch
+   screen has its own, which takes no room. */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar-button,
+  ::-webkit-scrollbar-corner {
+    display: none;
+  }
 
-::-webkit-scrollbar-thumb {
-  min-height: 2.5rem;
-  background: var(--bar) padding-box;
-  border: 0.125rem solid transparent;
-  border-radius: 1rem;
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-::-webkit-scrollbar-thumb:hover,
-::-webkit-scrollbar-thumb:active {
-  background-color: var(--quiet);
-}
+  ::-webkit-scrollbar-thumb {
+    min-height: 2.5rem;
+    background: var(--bar) padding-box;
+    border: 0.125rem solid transparent;
+    border-radius: 1rem;
+  }
 
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-color: var(--bar) transparent;
-    scrollbar-width: thin;
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--quiet);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: var(--bar) transparent;
+      scrollbar-width: thin;
+    }
   }
 }
 
@@ -55,6 +74,7 @@ body {
   line-height: 1.4;
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -153,6 +173,14 @@ button {
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+}
+
+@media (width < 62rem), (height < 35rem) {
+  .scrolls {
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
 }
 
 /* Home gives its headings a color. */

@@ -57,6 +57,9 @@ export interface Plan {
   nodes: Node[];
   wires: Wire[];
   runs: Run[];
+  // For a phone it is drawn turned: x goes down, and the rows stand side by side. `wide` is how much
+  // of the sheet one box takes, from 0 to 100, and `long` how long the sheet is, in rem.
+  turned?: { wide: number; long: number };
 }
 
 export type Point = [number, number];
@@ -100,12 +103,26 @@ export function pointOn([[x1, y1], [x2, y2]]: Line, share: number): Point {
   return [x1 + (x2 - x1) * share, y1 + (y2 - y1) * share];
 }
 
-// How big a node's box is, and a sheet, in rem.
+// How big a node's box is, in rem.
 export const BOX = { width: 8.75, height: 2.75 };
+export const TURNED_HEIGHT = 3.5;
 
+// How big a sheet is, in rem: along x, and along its rows.
 export interface Size {
   width: number;
   height: number;
+}
+
+/** How big a box is on a sheet, in shares of it: along x, and along its rows. */
+function boxOn(plan: Plan, size: Size): Point {
+  if (plan.turned) return [(TURNED_HEIGHT / size.width) * 100, plan.turned.wide];
+  return [(BOX.width / size.width) * 100, (BOX.height / size.height) * 100];
+}
+
+/** The same plan for a phone, with its nodes in other places and maybe with shorter words. */
+export function turnedPlan(plan: Plan, turned: Plan['turned'], places: Record<string, Partial<Node>>): Plan {
+  const nodes = plan.nodes.map((node) => ({ ...node, ...places[node.id] }));
+  return { nodes, wires: plan.wires, runs: plan.runs, turned };
 }
 
 /** Every node something stops at on its way ('from>to'), the first and last ones included. */
@@ -122,10 +139,10 @@ export function stopsOf(plan: Plan, way: string): string[] {
 /** The part of the line between two nodes that is seen: from the edge of one box to the edge of the other. */
 export function gapOf(plan: Plan, [first, last]: Wire, size: Size): Line {
   const [[x1, y1], [x2, y2]] = lineOf(plan, [first, last]);
+  const [wide, tall] = boxOn(plan, size);
   const edgeOf = (id: string) => {
     const isElsewhere = plan.nodes.find((node) => node.id === id)?.isElsewhere;
-    if (isElsewhere) return [0, 0];
-    return [(BOX.width / 2 / size.width) * 100, (BOX.height / 2 / size.height) * 100];
+    return isElsewhere ? [0, 0] : [wide / 2, tall / 2];
   };
   const [right, down] = [Math.sign(x2 - x1), Math.sign(y2 - y1)];
   const [from, to] = [edgeOf(first), edgeOf(last)];

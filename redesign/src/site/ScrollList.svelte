@@ -1,10 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { SHOWN } from '../lib/glance';
 
   // Around a list: only its first rows show, and the rest scrolls inside. A shorter one stays as it is.
   let { children }: { children: Snippet } = $props();
-
-  const SHOWN = 5;
 
   // Rows can be one or two lines tall, so the last one that shows is measured.
   function fit(box: HTMLElement) {

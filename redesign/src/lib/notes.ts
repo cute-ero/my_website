@@ -1,4 +1,4 @@
-import { BREADER_MAP } from '../diagrams/breaderPlan.ts';
+import { BREADER_MAP, BREADER_PHONE_PLAN } from '../diagrams/breaderPlan.ts';
 import type { Plan } from '../diagrams/plans.ts';
 
 // Everything on the scratchpad, word for word from the live site
@@ -13,7 +13,7 @@ export interface Note {
   minutes?: number;
   tags?: string[];
   body: string[];
-  map?: { plan: Plan; about: string; afterParagraph: number };
+  map?: { plan: Plan; phonePlan: Plan; about: string; afterParagraph: number };
   video?: { src: string; poster: string; caption: string };
   link?: { name: string; href: string };
 }
@@ -60,6 +60,7 @@ export const SECTIONS: Section[] = [
         ],
         "map": {
           "plan": BREADER_MAP,
+          "phonePlan": BREADER_PHONE_PLAN,
           "about": "Breader's infrastructure: readers reach Cloudflare's edge cache and the app on Cloudflare Pages, which picks the fastest of a ThinkPad in India, GCP in Oregon, or an Azure standby in Singapore woken by an AWS watcher. Every write goes to Supabase in Mumbai, and change_log feeds a read copy on the ThinkPad and on GCP. Azure calls Modal for voices.",
           "afterParagraph": 1
         }

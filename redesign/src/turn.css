@@ -3,10 +3,10 @@
    - home and the showcase: the middle box grows into the window on screen (`here`), the boxes beside
      it slide away, and the blocks of color unfold from behind it;
    - the showcase and the scratchpad: every box becomes a box of the other page (`piece`) and its
-     color becomes that one's color. A `block` has no box to become and folds behind the middle;
+     color becomes that one's color. A `block` has no box to become and folds behind another one;
    - home and the scratchpad: the boxes of one slide out to their own sides, and those of the other
      slide in from theirs and lock together (`part`).
-   How a blog opens is in pageDots.css. */
+   How a blog opens is in pageDots.css, and the turns of a phone are in pad/pad.css. */
 
 /* 1. What is followed from one page to the other. */
 [data-turn] header:has(nav) {
@@ -35,8 +35,14 @@
   view-transition-name: note;
 }
 
-/* The word Breader grows too: on home it is a title when Breader is open (Summary.svelte). */
-[data-turn~='home'][data-turn~='showcase'] :is(.home .title, .stop.here h1) {
+/* The button on the lower edge of the window, half of which is outside of it. */
+[data-turn~='showcase'] .stop.here .foot {
+  view-transition-name: foot;
+}
+
+/* The word Breader grows too: on home it is a title when Breader is open (Summary.svelte), and in the
+   showcase it is that of the first window. */
+[data-turn~='home'][data-turn~='showcase'] :is(.home .title, #showcase.here h1) {
   view-transition-name: title;
 }
 
@@ -65,11 +71,11 @@
 }
 
 [data-turn~='scratchpad'] .side > :nth-child(1) {
-  view-transition-name: block-2;
+  view-transition-name: block-3;
 }
 
 [data-turn~='scratchpad'] .side > :nth-child(2) {
-  view-transition-name: block-3;
+  view-transition-name: block-5;
 }
 
 [data-turn~='scratchpad'] .scratchpad > .box {
@@ -84,7 +90,7 @@
   view-transition-class: piece;
 }
 
-[data-turn~='scratchpad'] .stop.here section > i:nth-of-type(5) {
+[data-turn~='scratchpad'] .stop.here section > i:nth-of-type(2) {
   view-transition-class: block;
 }
 
@@ -107,11 +113,13 @@
   z-index: 3;
 }
 
-::view-transition-group(title) {
+::view-transition-group(title),
+::view-transition-group(foot) {
   z-index: 4;
 }
 
-::view-transition-group(nav) {
+::view-transition-group(nav),
+::view-transition-group(links) {
   z-index: 5;
 }
 
@@ -179,11 +187,13 @@
   animation: none;
 }
 
+::view-transition-old(foot),
 ::view-transition-old(title):only-child {
   display: block;
   animation: fade calc(var(--turn) * 0.19) ease-out both;
 }
 
+::view-transition-new(foot),
 ::view-transition-new(title):only-child {
   animation: fade calc(var(--turn) * 0.33) ease-out calc(var(--turn) * 0.67) reverse both;
 }
@@ -321,6 +331,13 @@
   animation: unfold var(--turn) var(--glide) both;
 }
 
+/* The one that has no box to become folds up behind Blogs. Behind the middle it would show in the gap
+   between the two. */
+[data-turn~='scratchpad']::view-transition-old(block-2),
+[data-turn~='scratchpad']::view-transition-new(block-2) {
+  transform-origin: 48% 0%;
+}
+
 /* 5. Home and the scratchpad. `--away` is where a box comes from and goes to. The first are gone
    before the others are there, so the words of two pages never lie over each other. */
 ::view-transition-old(.part) {
@@ -351,19 +368,19 @@
   --away: calc(var(--cell) * -2) calc(var(--cell) * -2);
 }
 
-[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-2),
-[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-2) {
-  --away: calc(var(--cell) * 2) calc(var(--cell) * -2);
-}
-
 [data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-3),
 [data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-3) {
-  --away: calc(var(--cell) * 2.5) calc(var(--cell) * 1.5);
+  --away: calc(var(--cell) * 2) calc(var(--cell) * -2);
 }
 
 [data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-4),
 [data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-4) {
   --away: calc(var(--cell) * -2.5) calc(var(--cell) * 1.5);
+}
+
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-old(block-5),
+[data-turn~='home'][data-turn~='scratchpad']::view-transition-new(block-5) {
+  --away: calc(var(--cell) * 2.5) calc(var(--cell) * 1.5);
 }
 
 [data-turn~='home'][data-turn~='scratchpad']::view-transition-old(note),

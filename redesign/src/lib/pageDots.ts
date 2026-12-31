@@ -40,13 +40,17 @@ function wordsOf(page: Element, layer: Element): Scene {
   return { ...scene, letters, rules: [] };
 }
 
-/** Lays a copy of the page, as it is now, on the layer. */
+/** Lays a copy of the page, as it is now, on the layer. It is cut off at the screen: the canvas is as tall as
+    what is on the layer, and one as tall as a whole blog takes Safari half a second. */
 function addCopy(page: HTMLElement, layer: HTMLElement) {
   const copy = page.cloneNode(true) as HTMLElement;
   // These would load once more.
   copy.querySelectorAll('iframe, audio').forEach((part) => part.remove());
   copy.style.top = `${-scrollY}px`;
-  layer.append(copy);
+  const old = document.createElement('div');
+  old.className = 'old';
+  old.append(copy);
+  layer.append(old);
 
   const lists = copy.querySelectorAll('.scrolls');
   page.querySelectorAll('.scrolls').forEach((list, i) => (lists[i].scrollTop = list.scrollTop));

@@ -85,4 +85,20 @@
     width: 1.375rem;
     fill: currentColor;
   }
+
+  /* As big as a finger needs, with the last picture still level with the edge of the words. */
+  @media (width < 62rem), (height < 35rem) {
+    .links {
+      margin-right: -0.8125rem;
+    }
+
+    ul {
+      gap: 0;
+    }
+
+    a,
+    button {
+      padding: 0.8125rem;
+    }
+  }
 </style>

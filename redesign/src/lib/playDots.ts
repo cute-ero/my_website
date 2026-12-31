@@ -67,7 +67,10 @@ export function playDots(
   onEnd: () => void,
   time = TIME,
 ) {
-  const box = canvas.parentElement!.getBoundingClientRect();
+  // A box that is changing its height gets a canvas for the taller of the two.
+  canvas.style.height = '0';
+  const { left, top, width, height } = canvas.parentElement!.getBoundingClientRect();
+  const box = new DOMRect(left, top, width, Math.max(height, canvas.parentElement!.scrollHeight));
   const paint = fit(canvas, box);
   const style = getComputedStyle(canvas);
   const colors = ['--dot-one', '--dot-two'].map((name) => style.getPropertyValue(name));

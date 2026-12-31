@@ -8,8 +8,14 @@
   pointer-events: none;
 }
 
-.page-dots > * {
+.page-dots > *,
+.page-dots main {
   position: absolute;
+}
+
+.page-dots > .old {
+  inset: 0;
+  overflow: clip;
 }
 
 .page-dots main {

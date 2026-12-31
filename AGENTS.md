@@ -19,7 +19,7 @@ Personal site. Frontend lives in `frontend/` (React 19 + Vite + TypeScript + Tai
 
 > A full Svelte redesign is being designed in `redesign/` (its own app). Read `redesign/docs/design.md` first.
 
-Design direction: Breader's look (github.com/anubhav-qt/breader) on the same dense,
+Design direction: Breader's look (github.com/cute-ero/breader) on the same dense,
 list-based dev-log layout. A pure black page with white ink and hairline-edged rounded
 cards (`tile`). Doto, the dot-matrix face, for interface text (`font-dot`), Dongle bold for
 titles and names (`font-title`), IBM Plex Mono for running text. The interface has no
@@ -98,8 +98,8 @@ UI text) should sound like the person talking, not like resume bullet points.
 
 ## Resume and manual publishing
 
-`frontend/public/resume.pdf` is the public resume button's asset, rendered from the Applied AI
-Engineer variant (`~/anubhav/career/resumes/applied-ai-engineer/` on the Mac). Anubhav's approved
+`frontend/public/SWE_Resume.pdf` is the public resume button's asset, the final 2026 resume
+from `E:/career/resumes/final-2026/`. The old `/resume.pdf` address redirects to it (`ship.mjs`). Anubhav's approved
 editable base lives outside this public repo at `E:/career/resumes/base/resume.json`, with
 `E:/career/resumes/base/render_resume.py` and the personal `$anubhav-resume` skill. Update the
 public asset only when requested; application-specific variants belong in the resume workspace.

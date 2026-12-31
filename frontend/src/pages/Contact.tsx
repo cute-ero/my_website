@@ -7,7 +7,7 @@ import { tint, type Accent } from '@/lib/palette';
 const CHANNELS = [
   {
     label: 'GitHub',
-    value: 'anubhav-qt',
+    value: 'cute-ero',
     href: PROFILE.github,
     accent: 'graphite',
   },

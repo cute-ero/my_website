@@ -72,7 +72,7 @@ export const WRITEUPS: WriteupEntry[] = [
       "I also built an Infra tab on Breader's admin page that maps every server, copy and store live, from what each one reports every 30 seconds. Pretty satisfying to look at haha.",
       "Everything is still on free plans. The domain is literally the only thing I pay for.",
       "Next up is a pool of free storage buckets for manga pages, R2, Backblaze B2, Tigris and Fastly, so the chapters people are reading sit closer to them. It's already built, just not switched on yet.",
-      "Go read something on [breader.site](https://breader.site)! It's open source too, at [github.com/anubhav-qt/breader](https://github.com/anubhav-qt/breader)."
+      "Go read something on [breader.site](https://breader.site)! It's open source too, at [github.com/cute-ero/breader](https://github.com/cute-ero/breader)."
     ],
     "audience": "technical"
   },
@@ -110,7 +110,7 @@ export const WRITEUPS: WriteupEntry[] = [
       "Sketch. The newest one. It's a tab between Play and Compose where I don't need a song at all. I click through every sound Jello has and hear a short phrase that suits it, a bass line for a bass, chords for keys, a beat for a kit. Then I describe the song in my head, typed or spoken, and the agent splits it into parts like Intro, Verse and Chorus, each with its bars, sounds and words. When it feels right, Open in Compose turns the sketch into a real song.",
       "Vocals have started too. The engine side is built, with takes, pitch and autotune, but I haven't sung into it yet, so that's next.",
       "There's still a lot left to build.",
-      "Jello is open source, at github.com/anubhav-qt/jello."
+      "Jello is open source, at github.com/cute-ero/jello."
     ],
     "audience": "non-technical"
   },
@@ -536,7 +536,7 @@ export const RANDOM_IDEAS: CollapsibleEntry[] = [
     "date": "12/11/2026",
     "title": "My Own YouTube Suite",
     "body": "Basically Jello, but for YouTube. A full video editor built on Kdenlive's editor, restyled to look and work the way I want, with an agent harness inside. I say what I want, it turns that into an exact edit plan, applies it, and I can look at it, change it or undo it, so I don't need to properly know how to edit videos. It can narrate too: write the script, make the voice, put it on the timeline and cut the pictures to its sentences. Then the whole channel around it, from uploading with titles, descriptions, chapters, captions and thumbnails, to collecting analytics and learning from how each video did for the next one. Anything people can see waits for my OK first. Only planning docs in the repo so far, nothing built yet.",
-    "bodyLink": { "text": "repo", "url": "https://github.com/anubhav-qt/youtube_suite" },
+    "bodyLink": { "text": "repo", "url": "https://github.com/cute-ero/youtube_suite" },
     "audience": "technical"
   },
   {

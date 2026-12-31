@@ -1,5 +1,5 @@
 // The Notch Clipboard guide at /notch-clipboard. Every fact here is checked
-// against the app repo (github.com/anubhav-qt/notch-clipboard): README.md,
+// against the app repo (github.com/cute-ero/notch-clipboard): README.md,
 // README.txt, docs/plan-1.3.md, build.sh and the v1 release notes.
 // Archived by scripts/log-content.ts like every other content module.
 
@@ -18,7 +18,7 @@ export interface GuideCommand {
   text: string;
 }
 
-const REPO_URL = 'https://github.com/anubhav-qt/notch-clipboard';
+const REPO_URL = 'https://github.com/cute-ero/notch-clipboard';
 
 export const NOTCH_CLIPBOARD = {
   name: 'Notch Clipboard',

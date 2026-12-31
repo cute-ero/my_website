@@ -32,6 +32,16 @@ import {
   SiCplusplus,
   SiNvidia,
   SiTauri,
+  SiOnnx,
+  SiSqlite,
+  SiApachekafka,
+  SiTokio,
+  SiVllm,
+  SiTerraform,
+  SiGithubactions,
+  SiOpentelemetry,
+  SiPrometheus,
+  SiGrafana,
 } from '@icons-pack/react-simple-icons';
 import { STACK_GROUPS, EXPERIENCE, EDUCATION, type ExperienceEntry } from '@/content/site';
 import { PROJECTS } from '@/content/projects';
@@ -83,11 +93,28 @@ const TECH_ICON: Record<string, ComponentType<{ size?: number; className?: strin
   'Neon Serverless': SiNeon,
   CockroachDB: SiCockroachlabs,
   Redis: SiRedis,
+  SQLite: SiSqlite,
+  Kafka: SiApachekafka,
+  Tokio: SiTokio,
+  // simple-icons has no Axum or gRPC logo.
+  Axum: SiRust,
+  gRPC: Waypoints,
+  RAG: Database,
+  vLLM: SiVllm,
+  Terraform: SiTerraform,
+  'GitHub Actions (CI/CD)': SiGithubactions,
+  OpenTelemetry: SiOpentelemetry,
+  Prometheus: SiPrometheus,
+  Grafana: SiGrafana,
+  ONNX: SiOnnx,
   pgvector: Database,
   Pinecone: Database,
   'pgvector / Pinecone': Database,
   'Google Cloud': SiGooglecloud,
   AWS: Cloud,
+  // simple-icons has no Azure logo.
+  Azure: Cloud,
+  Cloudflare: SiCloudflare,
   Kubernetes: SiKubernetes,
   Docker: SiDocker,
   Vercel: SiVercel,
@@ -225,19 +252,27 @@ function CareerItem({
         onClick={onToggle}
         className="w-full text-left px-3.5 py-3 cursor-pointer"
       >
-        <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
-          <span className="font-title text-heading text-[1.2rem] leading-none">
-            <span aria-hidden="true" className="inline-block w-1.5 h-1.5 rounded-full bg-(--c) mr-2 align-middle -translate-y-[0.12em]" />
-            {entry.company}
-          </span>
-          <span className="font-dot text-dim text-[11px]">{entry.role}</span>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="font-dot text-dim text-[11px] shrink-0">{entry.period}</span>
+        {/* From sm up, role and dates sit on the company's line. On a phone
+            they get a line of their own, so every card has the same shape. */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
+            <span className="font-title text-heading text-[1.2rem] leading-none">
+              <span aria-hidden="true" className="inline-block w-1.5 h-1.5 rounded-full bg-(--c) mr-2 align-middle -translate-y-[0.12em]" />
+              {entry.company}
+            </span>
+            <span className="hidden sm:inline font-dot text-dim text-[11px]">{entry.role}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 pt-0.5">
+            <span className="hidden sm:inline font-dot text-dim text-[11px]">{entry.period}</span>
             <ChevronDown
               size={12}
-              className={`self-center transition-transform duration-150 ${isOpen ? 'rotate-180 text-heading' : 'text-dim'}`}
+              className={`transition-transform duration-150 ${isOpen ? 'rotate-180 text-heading' : 'text-dim'}`}
             />
           </div>
+        </div>
+        <div className="sm:hidden flex flex-col gap-0.5 mt-1.5 font-dot text-dim text-[11px]">
+          <span>{entry.role}</span>
+          <span>{entry.period}</span>
         </div>
         <p className="text-dim text-[12px] leading-snug mt-1.5">{entry.headline}</p>
       </button>
@@ -308,6 +343,24 @@ function EducationPanel() {
       </div>
 
       <p className="text-dim text-[12px] leading-relaxed mt-2">{EDUCATION.note}</p>
+
+      <div className="mt-2.5 pt-2.5 border-t border-dashed border-border space-y-1.5">
+        {EDUCATION.certifications.map((c) => (
+          <div key={c.name} className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
+            <a
+              href={c.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-heading text-xs font-semibold underline-offset-4 hover:underline break-words min-w-0"
+            >
+              {c.name}
+            </a>
+            <span className="font-dot text-dim text-[11px]">
+              {c.issuer}, {c.date}
+            </span>
+          </div>
+        ))}
+      </div>
 
       <CommentThread targetType="project" targetId={targetId} accent="moss" />
     </div>

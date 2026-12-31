@@ -10,7 +10,7 @@
 
 live at **[anubhav-qt.dev](https://www.anubhav-qt.dev)**
 
-**Look**: Breader's ([github.com/anubhav-qt/breader](https://github.com/anubhav-qt/breader)) on a dense,
+**Look**: Breader's ([github.com/cute-ero/breader](https://github.com/cute-ero/breader)) on a dense,
 list-based dev-log layout. A black page, white ink, hairline-edged cards, Doto's dot matrix for
 interface text, Dongle for names, IBM Plex Mono for reading. Colour belongs to the content, one
 book colour per project, section and tag.
@@ -41,6 +41,6 @@ dependencies. Keep the existing `ADMIN_SECRET` in `frontend/.secrets.local` for 
 Vercel cannot pull sensitive values. Vercel login, pulled settings and release records stay
 in ignored local files. The existing Git integration can still make previews from `dev`.
 
-The public resume lives at `frontend/public/resume.pdf`. Its editable base is kept separately
+The public resume lives at `frontend/public/SWE_Resume.pdf` (`/resume.pdf` redirects to it). Its editable base is kept separately
 at `E:/career/resumes/base/resume.json` with `render_resume.py`; the personal `$anubhav-resume` skill
 finds it across chats. Tailored application copies do not automatically replace the public PDF.

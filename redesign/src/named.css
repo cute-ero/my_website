@@ -1,0 +1,64 @@
+/* An icon has no word beside it, so its name shows in a small box while it is pointed at or
+   reached by the keyboard. The name is the one a screen reader says. */
+.named {
+  position: relative;
+}
+
+.named::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 0.25rem 0.5rem;
+  color: var(--page);
+  background: var(--ink);
+  border-radius: 0.5rem;
+  corner-shape: squircle;
+  font-size: var(--size-small);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% -0.25rem;
+  pointer-events: none;
+  /* A layer of its own. Without it, Chrome forgets to wipe the part that hangs under the top bar
+     once it has faded, and a strip of it stays on the page. */
+  will-change: opacity;
+  transition:
+    opacity var(--hover),
+    translate var(--hover);
+}
+
+/* Over the icon, where there is no room under it. */
+.named.over::after {
+  top: auto;
+  bottom: calc(100% + 0.25rem);
+  translate: -50% 0.25rem;
+}
+
+.named:is(:focus-visible, .told)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* A finger does not point, it presses. */
+@media (hover: hover) {
+  .named:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+
+/* On a phone the icons stand at the edge of the screen, where a name has no room. Only the news that
+   something was copied is told. */
+@media (width < 62rem), (height < 35rem) {
+  .named:not(.told)::after {
+    content: none;
+  }
+
+  /* It starts at its icon and goes to the right, or the edge of a small screen would cut it. */
+  .named.told::after {
+    left: 0;
+    translate: 0;
+  }
+}

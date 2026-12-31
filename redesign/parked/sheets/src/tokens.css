@@ -1,0 +1,144 @@
+/* One palette everywhere: the red, ink, gold and white of the novel cover.
+   Why each color has the job it has: docs/design.md. */
+:root {
+  --red: #ea1824;
+  --red-text: #d8121e;
+  --red-deep: #961e1e;
+  --ink: #1e1e2a;
+  --gold: #e4c06c;
+  --white: #ffffff;
+
+  --size-small: 14px;
+  --size-text: 16px;
+  --size-read: 18px;
+  --size-lead: 22px;
+  --size-name: 52px;
+  --size-title: 34px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --corner-sm: 9px;
+  --corner-md: 16px;
+  --corner-lg: 28px;
+
+  /* Only a click moves anything. Hover changes color and nothing else. */
+  --hover: 140ms;
+  --move: 760ms;
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --ring: 2px;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --corner-sm: 13px;
+    --corner-md: 26px;
+    --corner-lg: 48px;
+  }
+}
+
+/* The room between a sheet's edge and its words. Registered, so it stays one length even
+   inside boxes that have container units of their own. */
+@property --pad {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 48px;
+}
+
+/* Grounds. Put data-ground on a surface and use only these names inside it:
+   --words, --quiet (small extra words), --accent (the one thing to look at),
+   --soft (a barely there shape, never words). Never pair raw colors by hand. */
+[data-ground] {
+  background: var(--ground);
+  color: var(--words);
+}
+
+[data-ground='white'] {
+  --ground: var(--white);
+  --words: var(--ink);
+  --quiet: #62626c;
+  --accent: var(--red-text);
+  --soft: #f1f1f3;
+}
+
+[data-ground='ink'] {
+  --ground: var(--ink);
+  --words: var(--white);
+  --quiet: #a9a9b0;
+  --accent: var(--gold);
+  --soft: #34343f;
+}
+
+[data-ground='deep'] {
+  --ground: var(--red-deep);
+  --words: var(--white);
+  --quiet: #ecd9d9;
+  --accent: var(--gold);
+  --soft: #a83e3e;
+}
+
+[data-ground='gold'] {
+  --ground: var(--gold);
+  --words: var(--ink);
+  --quiet: #4a4338;
+  --accent: var(--red-deep);
+  --soft: #d3af5b;
+}
+
+[data-ground='red'] {
+  --ground: var(--red);
+  --words: var(--white);
+  --quiet: var(--white);
+  --accent: var(--white);
+  --soft: var(--red-deep);
+}
+
+/* Type. `display` is the voice, `text` is for small sizes. */
+
+[data-font='serif'] {
+  --display: 'Newsreader Variable', serif;
+  --display-weight: 300;
+  --display-stretch: 100%;
+  --display-tracking: -0.04em;
+  --display-scale: 1.12;
+  --text: 'Hanken Grotesk Variable', sans-serif;
+  --text-weight: 440;
+}
+
+[data-font='grotesk'] {
+  --display: 'Hanken Grotesk Variable', sans-serif;
+  --display-weight: 560;
+  --display-stretch: 100%;
+  --display-tracking: -0.045em;
+  --display-scale: 1;
+  --text: 'Hanken Grotesk Variable', sans-serif;
+  --text-weight: 460;
+}
+
+[data-font='cover'] {
+  --display: 'Overpass Mono Variable', monospace;
+  --display-weight: 380;
+  --display-stretch: 100%;
+  --display-tracking: -0.055em;
+  --display-scale: 0.86;
+  --text: 'Overpass Mono Variable', monospace;
+  --text-weight: 420;
+}
+
+[data-font='wide'] {
+  --display: 'Archivo Variable', sans-serif;
+  --display-weight: 560;
+  --display-stretch: 125%;
+  --display-tracking: -0.045em;
+  --display-scale: 0.82;
+  --text: 'Archivo Variable', sans-serif;
+  --text-weight: 460;
+}

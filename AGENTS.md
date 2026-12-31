@@ -1,8 +1,11 @@
 # This repo
 
-Personal site. Frontend lives in `frontend/` (React 19 + Vite + TypeScript + Tailwind v4).
+Personal site. The live site is `redesign/` (Svelte 5 + Vite + plain CSS): read `redesign/docs/design.md`
+first. `frontend/` (React 19 + Vite + Tailwind v4) is the old site. It is no longer deployed and only
+keeps the resume, the ship script and the Supabase backend. The look, layout and content archive below
+describe the old site. The writing style and the resume rules hold for both.
 
-> **Current status**: v4. All four pages (`/`, `/projects`, `/scratchpad`, `/contact`) are
+> **Old site, last state**: v4. All four pages (`/`, `/projects`, `/scratchpad`, `/contact`) are
 > hand-designed and finished. v2 added a Supabase backend: live Spoin topics, threaded
 > comments with both page-level and per-comment likes, session-deduped view counts, and
 > build-time metrics pulled from the database, across every Scratchpad category, not just
@@ -16,8 +19,6 @@ Personal site. Frontend lives in `frontend/` (React 19 + Vite + TypeScript + Tai
 > Mac app. Its copy is `src/content/notchClipboard.ts`, checked against that app's repo, and
 > its video is `public/media/notch-clipboard-demo.mp4`. Tabs are linked by hash
 > (`src/lib/guideTabs.ts`). The app also has a one-line row in Other Projects with a Guide link.
-
-> A full Svelte redesign is being designed in `redesign/` (its own app). Read `redesign/docs/design.md` first.
 
 Design direction: Breader's look (github.com/cute-ero/breader) on the same dense,
 list-based dev-log layout. A pure black page with white ink and hairline-edged rounded
@@ -49,7 +50,7 @@ in `writeups`, newest first.
 
 ## Content archive
 
-Every build appends changed content to Supabase's `content_log` via `scripts/log-content.ts`:
+Only for the old site: the new one is not archived, at Anubhav's request. Every build of `frontend/` appends changed content to Supabase's `content_log` via `scripts/log-content.ts`:
 profile, career, education, stack, currently-making, every scratchpad entry, and project copy
 in two forms (`project-source` is the authored text, `project` is the same thing with live
 metrics merged in, so every number on the page is dated). The table is append-only. An entry
@@ -105,8 +106,9 @@ editable base lives outside this public repo at `E:/career/resumes/base/resume.j
 public asset only when requested; application-specific variants belong in the resume workspace.
 
 `npm run ship` in `frontend/` is the manual local pipeline, modeled on Breader's `infra/ship.sh`:
-check a clean up-to-date dev branch, test, build locally with Vercel's production settings, push
-dev, upload the prebuilt output, then verify the live bundle and resume hash. Setup and partial
+check a clean up-to-date dev branch, test and build `redesign/` with Vercel's production settings, push
+dev, upload the prebuilt output, then verify the live pages, resume and share picture. Git pushes never go
+live (`frontend/vercel.json`), as Vercel would build the old site. Setup and partial
 steps are in README.md. Keep `.vercel/`, environment settings and credentials untracked.
 
 The November 8 Mildly Interesting title `dodo` is deliberately lowercase at Anubhav's request. The `trotter` project id now represents the Bloop rebuild; keep

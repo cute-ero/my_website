@@ -1,7 +1,7 @@
 # Redesign
 
 The new personal site: Svelte 5, Vite, plain CSS, with a layout of its own for phones. `npm run dev` opens it on
-http://localhost:5180. The live site in `../frontend` stays as it is until this one replaces it.
+http://localhost:5180. It is live at anubhav-qt.dev, sent there by `npm run ship` in `../frontend` (see the README).
 
 ## Look
 
@@ -165,8 +165,11 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
   by `src/diagrams/Board.svelte`, the part of a diagram that stands still. It does not answer the pointer.
 - A link to another page of the site is followed without loading everything again (`src/lib/follow.ts`),
   so the music plays on.
-- Before this goes live the host has to answer every `/scratchpad/...` address with the page, and each
-  blog needs its own title and picture in the HTML for link previews. Comments are not here yet.
+- A shared link shows the name and one picture (`public/share.png`), the same for every page, on purpose. The
+  host answers every address with the page, so old links open too. A new blog goes into
+  `public/sitemap.xml`, and a test says so when it is missing.
+- No comments and no Notch Clipboard guide for now. The comments of the old site are safe in Supabase, and
+  `src/lib/awake.ts` keeps that database from being put to sleep.
 - `src/turn.css` and `src/lib/turn.ts`: how a page turns into another, made with view transitions. What a
   turn starts has to end with it, or it colors the next one. The Breader app starts after the first turn,
   not in it, as it would make it stutter. Every page keeps its scroll place in the history (`App.svelte`).

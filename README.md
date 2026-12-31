@@ -10,12 +10,10 @@
 
 live at **[anubhav-qt.dev](https://www.anubhav-qt.dev)**
 
-**Look**: Breader's ([github.com/cute-ero/breader](https://github.com/cute-ero/breader)) on a dense,
-list-based dev-log layout. A black page, white ink, hairline-edged cards, Doto's dot matrix for
-interface text, Dongle for names, IBM Plex Mono for reading. Colour belongs to the content, one
-book colour per project, section and tag.
+The live site is `redesign/`. How it looks and works is in `redesign/docs/design.md`. `frontend/` is the old
+site: it is no longer deployed, and only keeps the resume, the ship script and the Supabase backend.
 
-**Stack**: React 19 · TypeScript · Vite · Tailwind v4 · Vercel · Supabase (Postgres + Edge Functions)
+**Stack**: Svelte 5 · TypeScript · Vite · plain CSS · Vercel · Supabase (Postgres)
 
 ## Ship from this machine
 
@@ -28,18 +26,19 @@ npx vercel login
 npm run ship:link                  # once per checkout, links paribelle/my-website
 npm run ship                      # clean dev: checks, tests, local build, push, deploy, verify
 npm run ship -- build deploy live  # repeat selected steps; check always runs first
-npm run ship -- --no-archive      # no ADMIN_SECRET here: ship, skip the content archive
 ```
 
 Commit changes before shipping. The script refuses to overwrite a newer `origin/dev` and checks
 that the prebuilt output belongs to the commit and resume being deployed. It uploads the local
-production build with Vercel's `--prebuilt` flow, then checks the public app bundle, resume hash
-and new scratchpad entries. The static output uses Vercel's Build Output API directly, including
-the prerendered page routes, so Windows does not need symlink privileges for Vercel's builders.
-Stop any local dev or preview server before shipping on Windows so `npm ci` can replace native
-dependencies. Keep the existing `ADMIN_SECRET` in `frontend/.secrets.local` for content archiving;
-Vercel cannot pull sensitive values. Vercel login, pulled settings and release records stay
-in ignored local files. The existing Git integration can still make previews from `dev`.
+production build of `redesign/` with Vercel's `--prebuilt` flow, then checks the public pages, resume
+and share picture. The static output uses Vercel's Build Output API directly, so Windows does not
+need symlink privileges for Vercel's builders. Stop any local dev or preview server before shipping
+on Windows so `npm ci` can replace native dependencies. Vercel login, pulled settings and release
+records stay in ignored local files.
+
+Vercel's own Git builds still build the old `frontend/`. They only make previews: `frontend/vercel.json`
+keeps the `production` branch from going live. To go back to an earlier version of the site, use
+`npx vercel rollback <deployment> --scope=paribelle`.
 
 The public resume lives at `frontend/public/SWE_Resume.pdf` (`/resume.pdf` redirects to it). Its editable base is kept separately
 at `E:/career/resumes/base/resume.json` with `render_resume.py`; the personal `$anubhav-resume` skill

@@ -1,4 +1,4 @@
-/* How a page turns into another. There are three turns, and `data-turn` on the page says which two
+/* How a page turns into another on the wide site. There are three turns, and `data-turn` on the page says which two
    pages one is between, only while it lasts:
    - home and the showcase: the middle box grows into the window on screen (`here`), the boxes beside
      it slide away, and the blocks of color unfold from behind it;
@@ -6,7 +6,7 @@
      color becomes that one's color. A `block` has no box to become and folds behind another one;
    - home and the scratchpad: the boxes of one slide out to their own sides, and those of the other
      slide in from theirs and lock together (`part`).
-   How a blog opens is in pageDots.css, and the turns of a phone are in pad/pad.css. */
+   How a blog opens is in pageDots.css. */
 
 /* 1. What is followed from one page to the other. */
 [data-turn] header:has(nav) {

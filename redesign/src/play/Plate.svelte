@@ -8,8 +8,6 @@
 
   // The drawing and what the machine would cut stand side by side and look the same. The finger lays one
   // over the other, and the hole that is off is seen at once, under a glass.
-  let { isHere }: { isHere: boolean } = $props();
-
   const { width, height, corner } = PLATE;
   const OUTLINE = `M0 0H${width - corner}L${width} ${corner}V${height}H0Z`;
   const RADIUS = HOLE_ACROSS / 2;
@@ -28,7 +26,7 @@
   const seen = $derived(Math.max(0, (pull.gone - 0.75) / 0.25));
 </script>
 
-<Screen {isHere} name="Steel Check" text={CHECK}>
+<Screen name="Steel Check" text={CHECK}>
   <button
     bind:clientWidth={pull.width}
     onclick={pull.click}

@@ -1,6 +1,5 @@
-import { BLOGS, INTERESTING, noteById, sectionOf, SECTIONS, type Note, type Section } from '../lib/notes.ts';
-import type { Place } from '../lib/place.ts';
-import type { Change } from '../lib/turn.ts';
+import { BLOGS, noteById, sectionOf, SECTIONS, type Note, type Section } from '../lib/notes.ts';
+import { isSamePage, type Place } from '../lib/place.ts';
 
 // The places of the scratchpad on a phone. There a section has an address too, like /scratchpad#blogs.
 
@@ -16,20 +15,13 @@ export function addressOfNote(section: Section, { id }: Note): string {
   return section === BLOGS ? `/scratchpad/${id}` : `/scratchpad#${id}`;
 }
 
-/** The section whose tile grows or shrinks in the turn between two places. The showcase grows out of
-    Mildly Interesting. */
-export const tileOf = (from: Place, to: Place): Section => sectionAt(to) ?? sectionAt(from) ?? INTERESTING;
+/** Whether a phone shows another screen at the other place. The wide site asks `isSamePage`. */
+export function isNewScreen(from: Place, to: Place): boolean {
+  if (!isSamePage(from, to)) return true;
 
-/** How one place changes into another on a phone. What `turnOf` is for the wide site. */
-export function phoneTurnOf(from: Place, to: Place): Change | undefined {
-  if (from.part !== to.part) return `${from.part} ${to.part}`;
-  if (from.part !== 'scratchpad') return undefined;
-
-  if (from.blog !== to.blog) return 'dots';
   const before = sectionAt(from);
   const after = sectionAt(to);
-  if (before !== after) return 'scratchpad scratchpad';
+  if (before !== after) return true;
   // A list and a note in it. An address that names nothing shows the tiles, as the empty one does.
-  if (after && from.item !== to.item) return 'dots';
-  return undefined;
+  return after !== undefined && from.item !== to.item;
 }

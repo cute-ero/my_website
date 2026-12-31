@@ -3,10 +3,10 @@
   import Words from '../showcase/pde/Words.svelte';
 
   // One thing to play with, as big as the phone. What is played with goes to the edges.
-  let { name, text, id, isHere, children }: { name: string; text: string; id?: string; isHere: boolean; children: Snippet } = $props();
+  let { name, text, id, children }: { name: string; text: string; id?: string; children: Snippet } = $props();
 </script>
 
-<section {id} class={['screen', { here: isHere }]}>
+<section {id} class="screen">
   <div class="words">
     <h2>{name}</h2>
     <Words {text} />
@@ -19,10 +19,20 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     gap: 1.25rem;
+    position: relative;
     height: 100vh;
-    height: 100dvh;
-    padding-top: var(--head, 1.25rem);
+    /* What is on it always ends over Safari's bar, whether that is big or small. */
+    padding: var(--head, 1.25rem) 0 calc(100vh - 100svh);
     background: var(--page);
+  }
+
+  /* Where the page rests, as in Play.svelte. */
+  .screen::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    height: 1px;
+    width: 1px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -57,6 +67,8 @@
   @media (max-height: 29.9rem) {
     .screen {
       grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+      /* There Safari's bars take a third of the height, so what is on it grows when they go. */
+      padding-bottom: calc(100vh - 100dvh);
     }
 
     .words {

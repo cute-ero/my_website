@@ -20,7 +20,7 @@ http://localhost:5180. It is live at anubhav-qt.dev, sent there by `npm run ship
 - Nothing moves by itself before a click. In the boxes hover is a barely lighter surface
   (`--shade-hover`), and a row's words lean in by 0.25rem. Red on hover is only for the nav bar: in the
   boxes red means the row that is open, which also keeps the lighter surface of a hover.
-- One big movement between pages, always 0.64 seconds long, with a soft start and a long soft landing.
+- On the wide site one big movement between pages, always 0.64 seconds long, with a soft start and a long soft landing.
   Faster ones, and ones that rush off, felt instant. Home and the showcase: the middle box grows into
   the window on screen, the sides slide away and the blocks unfold from behind it, and color is only
   seen at the end. The showcase and the scratchpad: the blocks of color become its boxes. Home and the
@@ -79,13 +79,17 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
   then on the left the role and dates of a job or the buttons of a project, and on the right back and next, or the
   icons in About Me. A new thing gets a place in all of them, or none. Icons are the ones of the wide site.
 - The longest fact has to fit at 240 by 560, and everything a finger presses there is 48px.
-- The scratchpad is four tiles. A tile grows into the whole screen with its list, and a note opens in there with
-  dots. `/scratchpad#blogs` is a section, which the wide site shows as the normal scratchpad.
+- Nothing moves between pages: the next one is just there. There were turns and dots here once, and Anubhav
+  did not want them. For 0.3 seconds a new page takes no tap (`App.svelte`), or the second one of a double tap
+  would press what is on it.
+- The scratchpad is four tiles. A pressed tile gets the whole screen with its list, and a note opens in there.
+  `/scratchpad#blogs` is a section, which the wide site shows as the normal scratchpad.
 - The showcase is nothing like the wide one, on purpose. Small windows over color blocks, boxes and cards were
   all rejected: do not bring a desktop idea here. It is `src/play/`: every thing is as big as the screen, from
   edge to edge, one swipe leads to the next, and a finger plays with it.
 - Breader comes first and always has the full height of the screen, never less. First its name stands over
-  it, and the first swipe slides the app over that. A press in the app does the same.
+  it, and the first swipe slides the app over that. Any tap on Breader does the same, with a book open too, so
+  its Books and Manga bar is always there. At once, not in a glide: Safari drops a glide when the app changes.
 - After it: Welga (a swipe pulls the drawing apart), the PDF scheduler (a tap is a drawing, and the screen is
   the memory), the steel check (a slide lays the drawing over the machine's file, and a glass shows the hole
   that is off) and the LLM gateway (calls pour out of a held finger). They run on the same rules as the wide ones.
@@ -97,13 +101,9 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
 - An arrow with one word says what a finger can do, until it was done once (`src/play/Hint.svelte`).
 - The links go away on the way down and come back on the way up, and are never there with Breader's own bar
   (`src/lib/away.ts`).
-- The turns of a phone are in `src/pad/pad.css`, and `src/pad/places.ts` says which one plays. They take 0.64 seconds
-  too. No part goes up on its way out, as it would cross the name.
-- Never move the page while a finger may be on it. Safari says `resize` before the first `scroll` of a swipe, so
-  `Play.svelte` waits before it puts a page right.
-- Safari cannot animate a mask over the whole screen in time, and a canvas taller than the screen stops it for half
-  a second. Draw such dots on a canvas of the size of the screen (`src/pad/grains.ts`).
-- Safari keeps some animations of the last turn, and the next one would skip them. `src/lib/turn.ts` starts them again.
+- No code moves the page after a swipe. Screens are in `vh`, which stays the same when Safari's bar grows on the
+  way up (in `dvh` every screen moved under the finger). Only Breader is in `dvh`. The page rests on marks of one
+  pixel, never on a whole screen: inside one that is taller than what is seen of it, Safari rests anywhere.
 - Check changes in Safari on an iPhone (the simulator is enough). Its bar changes the height of the
   screen, which no other browser here does, and it shows the page behind the clock.
 
@@ -171,7 +171,9 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
 - No comments and no Notch Clipboard guide for now. The comments of the old site are safe in Supabase, and
   `src/lib/awake.ts` keeps that database from being put to sleep.
 - `src/turn.css` and `src/lib/turn.ts`: how a page turns into another, made with view transitions. What a
-  turn starts has to end with it, or it colors the next one. The Breader app starts after the first turn,
+  turn starts has to end with it, or it colors the next one. Safari keeps some animations of the last turn, and the
+  next one would skip them, so `turn.ts` starts them again. A canvas taller than the screen stops Safari for half a
+  second. The Breader app starts after the first turn,
   not in it, as it would make it stutter. Every page keeps its scroll place in the history (`App.svelte`).
   A new one starts at its top, and the showcase on the window of its address.
   A click ends it early, and it is skipped for people who ask for less motion.

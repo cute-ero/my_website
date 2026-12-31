@@ -1,11 +1,6 @@
-<script lang="ts" module>
-  let wasStarted = false;
-</script>
-
 <script lang="ts">
   import { onMount } from 'svelte';
   import { areAwayAfter } from '../lib/away';
-  import { afterTurn } from '../lib/turn';
   import BreaderApp from '../showcase/BreaderApp.svelte';
   import { SCREEN_OF_PHONE } from '../showcase/screens';
   import Go from '../site/Go.svelte';
@@ -22,87 +17,51 @@
   let app: HTMLElement;
   let whole: HTMLElement;
   let before = 0;
-  // Which swipe the page rests on. Breader has the first two, and every screen after it has one.
-  let swipe = $state(0);
-  // The one on the screen, which is what turns into another page, and back.
-  const here = $derived(Math.max(0, swipe - 1));
 
-  // A page that has not moved for so long rests, in milliseconds.
-  const REST = 150;
-  let isMoving = false;
-  let resting: ReturnType<typeof setTimeout>;
-
-  // The first time, the app takes a moment to start, and a page that is turning would stand still.
-  const start = wasStarted ? undefined : afterTurn();
-  wasStarted = true;
-
-  function look() {
+  function onscroll() {
     const { top, bottom } = app.getBoundingClientRect();
     const isTaken = top < innerHeight / 2 && bottom > innerHeight / 2;
     const end = document.documentElement.scrollHeight - innerHeight;
     links.areAway = areAwayAfter(links.areAway, { top: scrollY, before, end, isTaken });
     before = scrollY;
-    swipe = Math.round(scrollY / app.offsetHeight);
   }
 
-  /** Puts the page back on its screen, if it rests between two. */
-  function putRight(behavior?: ScrollBehavior) {
-    clearTimeout(resting);
-    const top = swipe * app.offsetHeight;
-    if (Math.abs(scrollY - top) > 2) scrollTo({ top, behavior });
-  }
-
-  function onscroll() {
-    isMoving = true;
-    look();
-  }
-
-  function onscrollend() {
-    isMoving = false;
-    putRight();
-  }
-
-  // Safari makes the screen taller and shorter with its own bar, and then leaves a resting page between
-  // two screens. The bar moves a moment before the page tells that a finger pulls it, so this waits: a page
-  // put back under a finger jumps, and brings the links up over Breader's own bar.
-  function onresize() {
-    clearTimeout(resting);
-    resting = setTimeout(() => {
-      if (!isMoving) putRight('instant');
-    }, REST);
+  /** Brings all of Breader on the screen, with its own bar. At once: Safari drops a glide when the app changes
+      under it, as it does when a book opens. */
+  function showWhole() {
+    whole.scrollIntoView({ behavior: 'instant' });
   }
 
   onMount(() => {
     document.getElementById(`showcase/${open}`)?.scrollIntoView({ behavior: 'instant' });
-    look();
+    onscroll();
     return () => {
-      clearTimeout(resting);
       links.areAway = false;
     };
   });
 </script>
 
-<svelte:window {onscroll} {onscrollend} {onresize} />
+<svelte:window {onscroll} />
 
 <div class="play">
-  <div class="first" id="showcase">
+  <!-- A tap on the name or beside it counts too. One in the app is heard there. -->
+  <div class="first" id="showcase" role="presentation" onclick={showWhole}>
+    <i></i>
     <div class="top">
       <h1>Breader</h1>
       <Go href="https://breader.site" name="Open" />
     </div>
-    <div class={['app', { here: here === 0 }]} bind:this={app}>
-      {#await start then}
-        <BreaderApp screenWidth={SCREEN_OF_PHONE} onuse={() => whole.scrollIntoView()} />
-      {/await}
+    <div class="app" bind:this={app}>
+      <BreaderApp screenWidth={SCREEN_OF_PHONE} onuse={showWhole} />
     </div>
-    <div class="whole" bind:this={whole}></div>
+    <i class="whole" bind:this={whole}></i>
   </div>
   <div class="job">
     <p>Precision Design & Engineering</p>
-    <Welga isHere={here === 1} />
-    <Memory isHere={here === 2} />
-    <Plate isHere={here === 3} />
-    <Calls isHere={here === 4} />
+    <Welga />
+    <Memory />
+    <Plate />
+    <Calls />
   </div>
 </div>
 
@@ -116,23 +75,27 @@
   }
 
   /* Two swipes long. On the first one the app slides up over its name and rests, and then has the whole
-     screen, as on a phone of its own. */
+     screen, as on a phone of its own.
+     Safari's bar grows on the way up. What is in `vh` keeps its size then, so no screen moves under the finger.
+     Only the app is in `dvh`, as its own bar has to stand over that of Safari. */
   .first {
     position: relative;
     height: 200vh;
-    height: 200dvh;
+  }
+
+  /* Where the page rests. It cannot be a whole screen: inside one that is taller than what is seen of it, Safari
+     would rest anywhere. */
+  i {
+    position: absolute;
+    top: 0;
+    height: 1px;
+    width: 1px;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
 
   .whole {
-    position: absolute;
     top: 50%;
-    height: 50%;
-    width: 1px;
-    pointer-events: none;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .top {

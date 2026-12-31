@@ -139,6 +139,7 @@
 
     nav a {
       padding: 0.75rem clamp(0.25rem, 2.6vw, 0.875rem);
+      transition: none;
       font-size: clamp(0.8125rem, 5vw, var(--size-text));
     }
   }

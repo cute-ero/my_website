@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BLOGS, IDEAS, INTERESTING, noteById, SECTIONS, sectionOf } from '../lib/notes.ts';
+import { BLOGS, IDEAS, noteById, SECTIONS, sectionOf } from '../lib/notes.ts';
 import { readPlace } from '../lib/place.ts';
-import { addressOfNote, phoneTurnOf, sectionAt, tileOf } from './places.ts';
+import { addressOfNote, isNewScreen, sectionAt } from './places.ts';
 
 const at = (address: string) => sectionAt(readPlace(address));
-const between = (from: string, to: string) => phoneTurnOf(readPlace(from), readPlace(to));
+const isNew = (from: string, to: string) => isNewScreen(readPlace(from), readPlace(to));
 const BLOG = `/scratchpad/${BLOGS.notes[0].id}`;
 const IDEA = `/scratchpad#${IDEAS.notes[0].id}`;
 
@@ -31,31 +31,23 @@ test('the address of a note leads to it', () => {
   }
 });
 
-test('a tile grows and shrinks, and what is inside a section changes with dots', () => {
-  assert.equal(between('/scratchpad', '/scratchpad#blogs'), 'scratchpad scratchpad');
-  assert.equal(between('/scratchpad#heisenbug', '/scratchpad'), 'scratchpad scratchpad');
-  assert.equal(between('/scratchpad#ideas', IDEA), 'dots');
-  assert.equal(between('/scratchpad#blogs', BLOG), 'dots');
-  assert.equal(between(BLOG, '/scratchpad'), 'dots');
+test('a section, a note and a blog are screens of their own', () => {
+  assert.equal(isNew('/scratchpad', '/scratchpad#blogs'), true);
+  assert.equal(isNew('/scratchpad#heisenbug', '/scratchpad'), true);
+  assert.equal(isNew('/scratchpad#ideas', IDEA), true);
+  assert.equal(isNew('/scratchpad#blogs', BLOG), true);
+  assert.equal(isNew(BLOG, '/scratchpad'), true);
 });
 
-test('the parts of the site turn into each other, also from a blog', () => {
-  assert.equal(between('/#home/pde', '/#showcase'), 'home showcase');
-  assert.equal(between('/scratchpad#blogs', '/#home'), 'scratchpad home');
-  assert.equal(between(BLOG, '/#showcase'), 'scratchpad showcase');
+test('so are the parts of the site, also from a blog', () => {
+  assert.equal(isNew('/#home/pde', '/#showcase'), true);
+  assert.equal(isNew('/scratchpad#blogs', '/#home'), true);
+  assert.equal(isNew(BLOG, '/#showcase'), true);
 });
 
-test('nothing turns while the screen stays the same', () => {
-  assert.equal(between('/#home', '/#home/jello'), undefined);
-  assert.equal(between('/scratchpad', '/scratchpad#nothing'), undefined);
-  assert.equal(between(BLOG, BLOG), undefined);
-  assert.equal(between(IDEA, IDEA), undefined);
-});
-
-test('the tile that moves is the one of the section, or else the one the showcase grows from', () => {
-  const tile = (from: string, to: string) => tileOf(readPlace(from), readPlace(to));
-  assert.equal(tile('/scratchpad', '/scratchpad#blogs'), BLOGS);
-  assert.equal(tile(IDEA, '/scratchpad'), IDEAS);
-  assert.equal(tile('/scratchpad', '/#showcase'), INTERESTING);
-  assert.equal(tile('/#showcase', '/scratchpad#ideas'), IDEAS);
+test('some addresses lead to the screen that is there', () => {
+  assert.equal(isNew('/#home', '/#home/jello'), false);
+  assert.equal(isNew('/scratchpad', '/scratchpad#nothing'), false);
+  assert.equal(isNew(BLOG, BLOG), false);
+  assert.equal(isNew(IDEA, IDEA), false);
 });

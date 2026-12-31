@@ -6,8 +6,6 @@
   import { placeOf, shareOf } from './sheet';
   import { WELGA } from './words';
 
-  let { isHere }: { isHere: boolean } = $props();
-
   // The finger pulls the crowded drawing apart, and pushes it together again.
   const GROUNDS = ['gold', 'ink', 'red', 'gold', 'ink', 'red'];
   const pull = new Pull('Swipe');
@@ -20,7 +18,7 @@
   );
 </script>
 
-<Screen {isHere} name="Welga" text={WELGA} id="showcase/pde">
+<Screen name="Welga" text={WELGA} id="showcase/pde">
   <button
     bind:clientWidth={pull.width}
     onclick={pull.click}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { noteById, SECTIONS, type Section } from '../lib/notes';
+  import { noteById, SECTIONS } from '../lib/notes';
   import Back from '../scratchpad/Back.svelte';
   import { groundOf } from '../scratchpad/grounds';
   import NoteWords from '../scratchpad/NoteWords.svelte';
@@ -7,11 +7,11 @@
   import { addressOfNote, sectionAt } from './places';
   import Whole from './Whole.svelte';
 
-  // The scratchpad on a phone: four tiles on one screen. A pressed tile grows into the whole screen, with
-  // its list, and a note opens in there.
+  // The scratchpad on a phone: four tiles on one screen. A pressed tile gets the whole screen, with its
+  // list, and a note opens in there.
 
-  // The id of a section or a note, from the address, and the section whose tile grows or shrinks (pad.css).
-  let { open, tile }: { open?: string; tile?: Section } = $props();
+  // The id of a section or a note, from the address.
+  let { open }: { open?: string } = $props();
 
   const section = $derived(sectionAt({ part: 'scratchpad', item: open }));
   const note = $derived(noteById(open));
@@ -44,7 +44,7 @@
 {:else}
   <div class="tiles">
     {#each SECTIONS as one (one.id)}
-      <a href="/scratchpad#{one.id}" class={[groundOf(one), { grown: one === tile }]} style:grid-area={one.id}>
+      <a href="/scratchpad#{one.id}" class={groundOf(one)} style:grid-area={one.id}>
         <h2>{one.name}</h2>
         <p>{one.notes[0].name}</p>
       </a>

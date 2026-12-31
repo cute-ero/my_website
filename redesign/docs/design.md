@@ -200,5 +200,9 @@ and shown in an iframe. `node demo/build.mjs <breader checkout>` builds it again
 - `demo/server/seed.ts` is how it is found the first time: the book in pages, the manga left to right and a
   panel at a time. Raise its `VERSION` after a change, so earlier visitors get it too.
 - The app follows the site's light or dark, and stops reading when its window is scrolled away.
+- `src/showcase/inBreader.ts` and `inBreader.css` change two things in the app from outside, so its built
+  files stay as they are. Every way to add a book or manga says to open the live site, with the link. And
+  a swipe up or down in an open book moves the page on, where Breader itself keeps all swipes: on a phone
+  the book fills the screen, so there would be no way out.
 
 `npm test`, `npm run check` and `npm run build` have to pass.

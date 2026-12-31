@@ -18,6 +18,10 @@
   let whole: HTMLElement;
   let before = 0;
 
+  // How long all of Breader stays on the screen by itself after a tap, in milliseconds.
+  const HOLD = 1000;
+  let heldUntil = 0;
+
   function onscroll() {
     const { top, bottom } = app.getBoundingClientRect();
     const isTaken = top < innerHeight / 2 && bottom > innerHeight / 2;
@@ -29,7 +33,18 @@
   /** Brings all of Breader on the screen, with its own bar. At once: Safari drops a glide when the app changes
       under it, as it does when a book opens. */
   function showWhole() {
-    whole.scrollIntoView({ behavior: 'instant' });
+    heldUntil = performance.now() + HOLD;
+    hold();
+  }
+
+  // The page may still have been gliding when the tap came, and Chrome ends that glide after it. So for a
+  // moment the page is put back, unless a finger moves it on.
+  function hold() {
+    if (performance.now() < heldUntil) whole.scrollIntoView({ behavior: 'instant' });
+  }
+
+  function letGo() {
+    heldUntil = 0;
   }
 
   onMount(() => {
@@ -41,7 +56,7 @@
   });
 </script>
 
-<svelte:window {onscroll} />
+<svelte:window {onscroll} onscrollend={hold} onresize={hold} onpointerdown={letGo} />
 
 <div class="play">
   <!-- A tap on the name or beside it counts too. One in the app is heard there. -->
@@ -52,7 +67,7 @@
       <Go href="https://breader.site" name="Open" />
     </div>
     <div class="app" bind:this={app}>
-      <BreaderApp screenWidth={SCREEN_OF_PHONE} onuse={showWhole} />
+      <BreaderApp screenWidth={SCREEN_OF_PHONE} ontouch={letGo} onuse={showWhole} />
     </div>
     <i class="whole" bind:this={whole}></i>
   </div>

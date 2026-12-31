@@ -9,6 +9,7 @@
   import { isPhone } from '../lib/phone';
   import { followPushes } from '../lib/pushes';
   import { getStep } from './glide';
+  import { changeBreader } from './inBreader';
   import Try from './Try.svelte';
 
   // Breader itself, its own code, with a pretend server of its own (demo/). It is drawn at the
@@ -17,8 +18,15 @@
     screenWidth,
     off = [],
     onask,
+    ontouch,
     onuse,
-  }: { screenWidth: number; off?: ServerName[]; onask?: (ask: Ask) => void; onuse?: () => void } = $props();
+  }: {
+    screenWidth: number;
+    off?: ServerName[];
+    onask?: (ask: Ask) => void;
+    ontouch?: () => void;
+    onuse?: () => void;
+  } = $props();
 
   // From window to window, which only the wide showcase has. A phone's page scrolls by itself, also when a
   // mouse is over the app.
@@ -61,7 +69,11 @@
 
   function ready() {
     isLoaded = true;
-    const touch = () => (isTouched = true);
+    changeBreader(frame.contentDocument!);
+    const touch = () => {
+      isTouched = true;
+      ontouch?.();
+    };
     frame.contentWindow!.addEventListener('pointerdown', touch, true);
     frame.contentWindow!.addEventListener('keydown', touch, true);
     // A finger that only scrolls past did not try anything.

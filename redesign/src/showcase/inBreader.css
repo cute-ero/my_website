@@ -1,0 +1,29 @@
+/* What the showcase changes in Breader itself. It goes into the app's own page (inBreader.ts). */
+
+/* An open book keeps the swipes on its text for itself there. Here an up or down one leads on through the
+   showcase, as it does from the library. One to the side still turns the page: Safari lets none through to
+   the page around the app unless both ways are allowed. (`body` because the app loads its own rule later.) */
+body .fv:is(.is-pages, .is-scroll) {
+  touch-action: pan-x pan-y;
+}
+
+/* Its Add window says where to go instead. */
+.live-only > :not(.modal-head, .live) {
+  display: none;
+}
+
+.live {
+  display: grid;
+  justify-items: start;
+  gap: 1.125rem;
+}
+
+.live p {
+  margin: 0;
+  font: var(--ui-w) 15px/1.5 var(--ui);
+  text-wrap: balance;
+}
+
+.live a {
+  text-decoration: none;
+}

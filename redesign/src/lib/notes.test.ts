@@ -32,5 +32,5 @@ test('a note knows its section', () => {
 });
 
 test('every blog says what its page shows on top', () => {
-  for (const blog of BLOGS.notes) assert.ok(blog.line && blog.minutes && blog.body.length > 0, blog.id);
+  for (const blog of BLOGS.notes) assert.ok(blog.line && blog.body.length > 0, blog.id);
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { minutesOf } from '../lib/minutes';
   import type { Note } from '../lib/notes';
   import Back from './Back.svelte';
   import Body from './Body.svelte';
@@ -12,7 +13,7 @@
     <div class="back"><Back /></div>
     <h1>{blog.name}</h1>
     <p>{blog.line}</p>
-    <p class="date">{blog.date}, {blog.minutes} min</p>
+    <p class="date">{blog.date}, {minutesOf(blog)} min</p>
   </header>
   <Body note={blog} />
 </article>

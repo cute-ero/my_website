@@ -146,6 +146,7 @@ the bottom. Where a page scrolls, the name and icons scroll away with it.
   Quick Links (`QUICK_LINKS`) are three: Breader and the PDE work, each with a window in the showcase
   and the newest blog (`LATEST_BLOG`, always the first blog in
   `notes.ts`). What the live site calls writeups are blogs here.
+  A blog's minutes are counted from its words, map and video (`src/lib/minutes.ts`), never typed in.
 - The dots: `src/lib/letters.ts` reads every letter off the page, `src/lib/dots.ts` works out where each
   one goes (only sums, all tested), and `src/lib/playDots.ts` draws them on a canvas over the box. The
   real words are there from the start, only see-through, so they can be clicked and read out at once.

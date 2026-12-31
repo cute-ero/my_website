@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Breader's local shipping flow, adapted to this site's existing Vercel project.
+// The site is redesign/. This folder only keeps the script and the resume.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,16 +9,12 @@ import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const FRONTEND = path.join(ROOT, 'frontend');
+const SITE = path.join(ROOT, 'redesign');
 const NPM = process.env.npm_execpath ?? path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
 const STEPS = ['check', 'test', 'build', 'push', 'deploy', 'live'];
-const args = process.argv.slice(2);
-// --no-archive ships without ADMIN_SECRET, so the build skips the content_log
-// archive. The next build that has the secret logs whatever changed.
-const skipArchive = args.includes('--no-archive');
-const wanted = args.filter((arg) => arg !== '--no-archive');
+const wanted = process.argv.slice(2);
 if (wanted.includes('--help') || wanted.includes('-h')) {
-  console.log('npm run ship -- [check test build push deploy live] [--no-archive]\nWith no steps, runs all of them. check always runs first. Use npm run ship:link once after npx vercel login.\n--no-archive builds without ADMIN_SECRET and skips the content archive.');
+  console.log('npm run ship -- [check test build push deploy live]\nWith no steps, runs all of them. check always runs first. Use npm run ship:link once after npx vercel login.');
   process.exit(0);
 }
 const selected = wanted.length ? wanted : STEPS;
@@ -25,10 +22,6 @@ for (const step of selected) {
   if (!STEPS.includes(step)) throw new Error(`Unknown step: ${step}. Choose ${STEPS.join(', ')}.`);
 }
 const env = { ...process.env };
-for (const name of ['.env.local', '.secrets.local']) {
-  const file = path.join(FRONTEND, name);
-  if (existsSync(file)) Object.assign(env, parseEnv(readFileSync(file, 'utf8')));
-}
 function run(command, args, { cwd = ROOT, capture = false } = {}) {
   const result = spawnSync(command, args, {
     cwd, env, encoding: 'utf8', stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit', windowsHide: true,
@@ -41,11 +34,14 @@ function run(command, args, { cwd = ROOT, capture = false } = {}) {
   return result.stdout?.trim() ?? '';
 }
 const git = (...args) => run('git', args, { capture: true });
-const npm = (args, options = {}) => run(process.execPath, [NPM, ...args], { cwd: FRONTEND, ...options });
+const npm = (args, options = {}) => run(process.execPath, [NPM, ...args], { cwd: SITE, ...options });
 const vercel = (args, options = {}) => npm(['exec', '--yes', '--package=vercel@65.12.1', '--', 'vercel', ...args], { cwd: ROOT, ...options });
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // The public resume. The old /resume.pdf address redirects here.
 const RESUME = 'SWE_Resume.pdf';
+const RESUME_FILE = path.join(ROOT, 'frontend/public', RESUME);
+// The picture a shared link shows.
+const PICTURE = 'share.png';
 let sha;
 
 function check() {
@@ -58,7 +54,7 @@ function check() {
   git('merge-base', '--is-ancestor', 'origin/dev', 'HEAD');
   sha = git('rev-parse', 'HEAD');
   if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('Use Node 24 or later.');
-  if (!existsSync(path.join(FRONTEND, 'public', RESUME))) throw new Error(`public/${RESUME} is missing.`);
+  if (!existsSync(RESUME_FILE)) throw new Error(`frontend/public/${RESUME} is missing.`);
   if (selected.includes('build') || selected.includes('deploy')) {
     if (!existsSync(path.join(ROOT, '.vercel/project.json'))) throw new Error('Run npm run ship:link once to link the existing Vercel project.');
     vercel(['whoami'], { capture: true });
@@ -67,6 +63,7 @@ function check() {
 }
 function test() {
   npm(['ci']);
+  npm(['run', 'check']);
   npm(['test']);
 }
 function build() {
@@ -75,18 +72,8 @@ function build() {
   for (const [key, value] of Object.entries(production)) {
     if (!value.includes('[SENSITIVE]')) env[key] = value;
   }
-  // Sensitive values cannot be pulled from Vercel. Keep local admin secrets local.
-  const secrets = path.join(FRONTEND, '.secrets.local');
-  if (existsSync(secrets)) Object.assign(env, parseEnv(readFileSync(secrets, 'utf8')));
-  const required = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'];
-  if (skipArchive) {
-    delete env.ADMIN_SECRET;
-    console.log('Skipping the content archive (--no-archive).');
-  } else {
-    required.push('ADMIN_SECRET');
-  }
-  for (const key of required) {
-    if (!env[key] || env[key].includes('[SENSITIVE]')) throw new Error(`Set ${key} locally before building.`);
+  for (const key of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']) {
+    if (!env[key]) throw new Error(`Set ${key} in the shell before building.`);
   }
   npm(['run', 'build']);
   // This site is entirely static. Emit the documented Build Output API directly,
@@ -96,18 +83,19 @@ function build() {
   if (path.dirname(output) !== path.join(ROOT, '.vercel')) throw new Error('Unexpected output directory.');
   rmSync(output, { recursive: true, force: true });
   mkdirSync(output, { recursive: true });
-  cpSync(path.join(FRONTEND, 'dist'), path.join(output, 'static'), { recursive: true });
+  cpSync(path.join(SITE, 'dist'), path.join(output, 'static'), { recursive: true });
+  cpSync(RESUME_FILE, path.join(output, 'static', RESUME));
   writeFileSync(path.join(output, 'config.json'), JSON.stringify({
     version: 3,
     routes: [
       { src: '^/resume\\.pdf$', status: 307, headers: { Location: `/${RESUME}` } },
-      { src: '^/(projects|scratchpad|contact|notch-clipboard)/?$', dest: '/$1/index.html' },
       { handle: 'filesystem' },
+      // Every other address is a part of the one page, old addresses too.
       { src: '/(.*)', dest: '/index.html' },
     ],
   }, null, 2) + '\n');
-  const pdf = readFileSync(path.join(FRONTEND, 'public', RESUME));
-  const html = readFileSync(path.join(FRONTEND, 'dist/index.html'), 'utf8');
+  const pdf = readFileSync(RESUME_FILE);
+  const html = readFileSync(path.join(SITE, 'dist/index.html'), 'utf8');
   const bundle = html.match(/src="([^"]*\/assets\/[^"?]+\.js)"/)?.[1];
   if (!bundle) throw new Error('Could not find the built application bundle.');
   writeFileSync(path.join(ROOT, '.vercel/manual-release.json'), JSON.stringify({ sha, resumeSha256: hash(pdf), bundle }, null, 2) + '\n');
@@ -115,7 +103,7 @@ function build() {
 function push() { run('git', ['push', 'origin', 'dev']); }
 function deploy() {
   const release = JSON.parse(readFileSync(path.join(ROOT, '.vercel/manual-release.json'), 'utf8'));
-  if (release.sha !== sha || release.resumeSha256 !== hash(readFileSync(path.join(FRONTEND, 'public', RESUME)))) {
+  if (release.sha !== sha || release.resumeSha256 !== hash(readFileSync(RESUME_FILE))) {
     throw new Error('The prebuilt output does not match this commit and resume. Run build again.');
   }
   vercel(['deploy', '--prebuilt', '--prod', '--yes', '--scope=paribelle']);
@@ -126,19 +114,17 @@ async function live() {
   const url = 'https://www.anubhav-qt.dev';
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
-      const [page, pdf, scratchpad, oldPdf] = await Promise.all([
-        fetch(`${url}/?release=${sha}`, { signal: AbortSignal.timeout(20000) }),
-        fetch(`${url}/${RESUME}?release=${sha}`, { signal: AbortSignal.timeout(20000) }),
-        fetch(`${url}/scratchpad?release=${sha}`, { signal: AbortSignal.timeout(20000) }),
-        fetch(`${url}/resume.pdf?release=${sha}`, { redirect: 'manual', signal: AbortSignal.timeout(20000) }),
+      const get = (address, options) => fetch(`${url}/${address}?release=${sha}`, { signal: AbortSignal.timeout(20000), ...options });
+      const [home, scratchpad, pdf, picture, oldPdf] = await Promise.all([
+        get(''), get('scratchpad'), get(RESUME), get(PICTURE), get('resume.pdf', { redirect: 'manual' }),
       ]);
-      const [html, bytes, scratch] = await Promise.all([page.text(), pdf.arrayBuffer(), scratchpad.text()]);
-      const localScratch = readFileSync(path.join(FRONTEND, 'dist/scratchpad/index.html'), 'utf8');
-      const latestEntries = ['breader is pretty big now', 'dodo'].filter((title) => localScratch.includes(title));
+      const pagesAreNew = (await home.text()).includes(release.bundle) && (await scratchpad.text()).includes(release.bundle);
+      const resumeIsRight = hash(Buffer.from(await pdf.arrayBuffer())) === release.resumeSha256;
+      const pictureIsRight = hash(Buffer.from(await picture.arrayBuffer())) === hash(readFileSync(path.join(SITE, 'public', PICTURE)));
       // Vercel keeps the query string on redirects, so compare only the path.
       const redirected = oldPdf.status >= 300 && oldPdf.status < 400 && new URL(oldPdf.headers.get('location') ?? '', url).pathname === `/${RESUME}`;
-      if (page.ok && pdf.ok && scratchpad.ok && redirected && html.includes(release.bundle) && hash(Buffer.from(bytes)) === release.resumeSha256 && latestEntries.every((title) => scratch.includes(title))) {
-        console.log(`Live at ${url}, commit ${sha.slice(0, 7)}; resume bytes and built app verified.`);
+      if (pagesAreNew && resumeIsRight && pictureIsRight && redirected) {
+        console.log(`Live at ${url}, commit ${sha.slice(0, 7)}; pages, resume and share picture verified.`);
         return;
       }
     } catch { /* Retry while the deployment propagates. */ }
